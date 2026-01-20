@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-dotenv
+line-bot-sdk
+torch
+torchvision
+pillow
+numpy
+python-multipart
