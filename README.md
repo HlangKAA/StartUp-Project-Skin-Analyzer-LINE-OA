@@ -48,7 +48,7 @@ A LINE Official Account (OA) bot that analyzes skin conditions from user-submitt
 
 1.  **Start the FastAPI server**:
     ```bash
-    uvicorn src.api:app --reload --port 8000
+    uvicorn src.main:app --reload --port 8000
     ```
 
 2.  **Start ngrok (in a separate terminal)**:
