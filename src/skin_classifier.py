@@ -65,7 +65,7 @@ class SkinClassifier:
     def predict(self, image_bytes):
         """
         Predict skin type from image bytes.
-        Returns: Class name (str)
+        Returns: Dict with 'skin_type' (str) and 'confidence' (float)
         """
         try:
             # Load image from bytes
@@ -77,14 +77,23 @@ class SkinClassifier:
             # Inference
             with torch.no_grad():
                 outputs = self.model(tensor)
-                _, predicted_idx = torch.max(outputs, 1)
+                probabilities = torch.nn.functional.softmax(outputs, dim=1)
+                confidence, predicted_idx = torch.max(probabilities, 1)
                 
             class_id = predicted_idx.item()
-            return self.labels.get(class_id, f"Unknown ({class_id})")
+            confidence_score = confidence.item()
+            
+            return {
+                'skin_type': self.labels.get(class_id, f"Unknown ({class_id})"),
+                'confidence': round(confidence_score * 100, 2)  # Convert to percentage
+            }
             
         except Exception as e:
             print(f"Prediction error: {e}")
-            return "Error"
+            return {
+                'skin_type': "Error",
+                'confidence': 0.0
+            }
 
 # Instantiate a global classifier to be imported by main.py
 # Paths are relative to the project root where main.py is run
