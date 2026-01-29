@@ -1,8 +1,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiff } from "@context/LiffContext";
-import { useSkinAnalysis } from "../context/SkinAnalysisContext";
-import CameraCapture from "../components/CameraCapture";
+import { useSkinAnalysis } from "@features/skin-analysis/context/SkinAnalysisContext";
+import CameraCapture from "@/components/CameraCapture";
 
 const CameraPage = () => {
   const navigate = useNavigate();

@@ -10,7 +10,7 @@ const WelcomePage = () => {
   };
 
   return (
-    <div className="container justify-center items-center text-center fade-in px-6">
+    <div className="max-w-full mx-auto min-h-screen flex flex-col relative bg-transparent sm:max-w-md justify-center items-center text-center animate-fade-in px-6">
       <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center mb-8 shadow-lg relative overflow-hidden">
         <div className="absolute inset-0 bg-linear-to-tr from-purple-100 to-pink-100 opacity-50"></div>
         <span className="text-5xl animate-pulse">✨</span>
@@ -24,7 +24,7 @@ const WelcomePage = () => {
       </p>
       <button
         onClick={handleStart}
-        className="btn-primary w-full max-w-xs shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition-transform"
+        className="bg-linear-to-r from-primary-color to-secondary-color text-white px-7 py-3.5 rounded-full font-semibold text-lg shadow-lg hover:scale-105 active:scale-95 transition-transform w-full max-w-xs flex items-center justify-center gap-2"
       >
         <Camera size={20} />
         Begin Your Journey

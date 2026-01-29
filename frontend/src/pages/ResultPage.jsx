@@ -2,9 +2,9 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { RefreshCw, User, ArrowRight } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
-import { useSkinAnalysis } from "../context/SkinAnalysisContext";
+import { useSkinAnalysis } from "@features/skin-analysis/context/SkinAnalysisContext";
 import { getSkinTypeColor } from "@utils/skinTypeColors";
-import ProductCarousel from "../components/ProductCarousel";
+import ProductCarousel from "@/components/ProductCarousel";
 
 const ResultPage = () => {
   const navigate = useNavigate();
@@ -44,7 +44,7 @@ const ResultPage = () => {
   const skinColor = getSkinTypeColor(skin_type);
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 pb-10 fade-in">
+    <div className="w-full min-h-screen bg-gray-50 pb-10 animate-fade-in">
       {/* Hero Image Section */}
       <div className="relative w-full h-[400px]">
         {previewUrl ? (
@@ -170,7 +170,7 @@ const ResultPage = () => {
       </div>
 
       {/* Content Below Hero */}
-      <div className="container mt-28 px-6">
+      <div className="max-w-full mx-auto min-h-screen flex flex-col relative bg-transparent sm:max-w-md mt-28 px-6">
         <div className="grid grid-cols-3 gap-3 mb-8">
           <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 text-center flex flex-col items-center justify-center aspect-square">
             <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center mb-2">
@@ -215,7 +215,7 @@ const ResultPage = () => {
         <div className="mt-8 gap-3 flex flex-col pb-8">
           <button
             onClick={handleSendToChat}
-            className="btn-primary w-full shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2 group"
+            className="bg-linear-to-r from-primary-color to-secondary-color text-white px-7 py-3.5 rounded-full font-semibold text-lg shadow-lg hover:scale-105 active:scale-95 transition-transform w-full flex items-center justify-center gap-2 group"
           >
             <span>Save My Routine</span>
             <ArrowRight

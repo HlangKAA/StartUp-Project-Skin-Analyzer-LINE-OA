@@ -15,7 +15,8 @@ export default defineConfig({
       "@features": path.resolve(__dirname, "./src/features"),
       "@context": path.resolve(__dirname, "./src/context"),
       "@utils": path.resolve(__dirname, "./src/utils"),
-      "@app": path.resolve(__dirname, "./src/app"),
+      "@pages": path.resolve(__dirname, "./src/pages"),
+      "@services": path.resolve(__dirname, "./src/services"),
     },
   },
   server: {
