@@ -1,10 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+      "@features": path.resolve(__dirname, "./src/features"),
+      "@context": path.resolve(__dirname, "./src/context"),
+      "@utils": path.resolve(__dirname, "./src/utils"),
+      "@app": path.resolve(__dirname, "./src/app"),
+    },
+  },
   server: {
     allowedHosts: true,
     proxy: {
