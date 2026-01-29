@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
-import { analyzeSkin } from "../api/analyzeSkin";
+import { analyzeSkin } from "@services/api";
 
 const SkinAnalysisContext = createContext(null);
 

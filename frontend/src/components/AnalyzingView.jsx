@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const AnalyzingView = ({ imageSrc }) => {
   const [phase, setPhase] = useState("Scanning skin surface..."); // Phases: Scanning, Detecting, Analyzing

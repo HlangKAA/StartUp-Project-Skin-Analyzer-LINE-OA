@@ -4,6 +4,8 @@
   --color-primary-color: var(--primary-color);
   --color-secondary-color: var(--secondary-color);
   --font-sans: "Prompt", "Sarabun", "sans-serif";
+  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-scan: scan 2s linear infinite;
 }
 
 :root {
@@ -11,13 +13,8 @@
   --primary-light: #8b5cf6;
   --secondary-color: #ec4899;
   --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-  --card-bg: rgba(255, 255, 255, 0.9);
   --text-dark: #1f2937;
   --text-light: #6b7280;
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --shadow-lg:
-    0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
 * {
@@ -39,107 +36,7 @@ button {
   font-family: inherit;
 }
 
-.container {
-  max-width: 100%;
-  margin: 0 auto;
-  min-height: 100vh;
-  /* padding: 20px; Removed padding here to let Hero image be full width; utilize padding utility where needed */
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  background: transparent;
-}
-
-@media (min-width: 480px) {
-  .container {
-    max-width: 480px;
-  }
-}
-
-/* Utilities */
-.text-center {
-  text-align: center;
-}
-.flex {
-  display: flex;
-}
-.flex-col {
-  flex-direction: column;
-}
-.items-center {
-  align-items: center;
-}
-.justify-center {
-  justify-content: center;
-}
-.justify-between {
-  justify-content: space-between;
-}
-.gap-4 {
-  gap: 1rem;
-}
-.gap-2 {
-  gap: 0.5rem;
-}
-.w-full {
-  width: 100%;
-}
-.h-full {
-  height: 100%;
-}
-
-/* Components */
-.btn-primary {
-  background: linear-gradient(
-    to right,
-    var(--primary-color),
-    var(--secondary-color)
-  );
-  color: white;
-  padding: 14px 28px;
-  border-radius: 50px;
-  font-weight: 600;
-  font-size: 1.1rem;
-  box-shadow: 0 4px 15px rgba(109, 40, 217, 0.3);
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-
-.btn-primary:active {
-  transform: scale(0.98);
-  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.3);
-}
-
-.btn-secondary {
-  background: white;
-  color: var(--primary-color);
-  border: 2px solid transparent;
-  background-image:
-    linear-gradient(white, white),
-    linear-gradient(to right, var(--primary-color), var(--secondary-color));
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-  padding: 12px 26px;
-  border-radius: 50px;
-  font-weight: 600;
-  font-size: 1rem;
-}
-
-.card {
-  background: var(--card-bg);
-  backdrop-filter: blur(10px);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.fade-in {
-  animation: fadeIn 0.5s ease-out;
-}
-
-@keyframes fadeIn {
+@keyframes fade-in {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -165,12 +62,4 @@ button {
     top: 100%;
     opacity: 0;
   }
-}
-
-.animate-scan {
-  animation: scan 2s linear infinite;
-}
-
-.text-shadow {
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
