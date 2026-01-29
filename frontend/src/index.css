@@ -1,6 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-primary-color: var(--primary-color);
+  --color-secondary-color: var(--secondary-color);
+  --font-sans: "Prompt", "Sarabun", "sans-serif";
+}
 
 :root {
   --primary-color: #6d28d9;
@@ -15,7 +19,6 @@
   --shadow-lg:
     0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
-
 
 * {
   box-sizing: border-box;
@@ -169,5 +172,5 @@ button {
 }
 
 .text-shadow {
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
