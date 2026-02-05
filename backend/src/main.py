@@ -18,6 +18,8 @@ from src.skin_classifier import classifier
 from src.database import engine, get_db, Base
 from src.models import User, AnalysisResult
 from src import recommender
+from src.database import SessionLocal # Import SessionLocal for manual session management
+from src.ai_chat import get_chat_response
 
 # Load environment variables
 load_dotenv()
@@ -89,17 +91,18 @@ async def analyze_skin(
         products = recommender.get_recommendations(skin_type)
         
         # 4. Save to Database
+        print(f"Processing API request for line_user_id: {line_user_id}")
+        
         # 4a. Get or Create User
         user = db.query(User).filter(User.line_user_id == line_user_id).first()
         if not user:
+            print(f"User {line_user_id} not found (API), creating new user.")
             user = User(line_user_id=line_user_id)
             db.add(user)
             db.commit()
             db.refresh(user)
             
         # 4b. Create Analysis Result
-        # Note: We are not saving the image file to disk here to keep it simple for now (Stateless image processing)
-        # In a real app, you might want to upload to S3/Cloud Storage and save the URL.
         result = AnalysisResult(
             user_id=user.id,
             skin_type=skin_type,
@@ -109,6 +112,7 @@ async def analyze_skin(
         db.add(result)
         db.commit()
         db.refresh(result)
+        print(f"✅ Saved AnalysisResult ID: {result.id} (Via API)")
         
         return {
             "success": True,
@@ -161,10 +165,19 @@ def handle_image_message(event):
         image_bytes = message_content.content
         
         # Run inference
-        skin_type = classifier.predict(image_bytes)
+        prediction = classifier.predict(image_bytes)
+        skin_type = prediction['skin_type']
+        confidence = prediction.get('confidence', 0.0) # Ensure confidence exists
+        
+        # Get Recommendations
+        products = recommender.get_recommendations(skin_type)
+
+        # Save to DB (Synchronously for Webhook)
+        line_user_id = event.source.user_id
+        save_result_to_db(line_user_id, skin_type, confidence, products)
         
         # Reply to user
-        reply_text = f"ผลการวิเคราะห์สภาพผิวของคุณคือ: {skin_type}"
+        reply_text = f"ผลการวิเคราะห์: {skin_type} (ความมั่นใจ {confidence}%)"
         
         line_bot_api.reply_message(
             event.reply_token,
@@ -177,15 +190,53 @@ def handle_image_message(event):
             TextSendMessage(text="ขออภัย ระบบเกิดข้อผิดพลาดในการประมวลผลรูปภาพ")
         )
 
+def save_result_to_db(line_user_id, skin_type, confidence_score, products):
+    """Helper function to save results to DB (used by both API and Webhook)"""
+    db = SessionLocal()
+    try:
+        # Get or Create User
+        user = db.query(User).filter(User.line_user_id == line_user_id).first()
+        if not user:
+            print(f"User {line_user_id} not found, creating new user.")
+            user = User(line_user_id=line_user_id)
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            
+        print(f"Saving analysis for User ID: {user.id}")
+        
+        # Create Result
+        result = AnalysisResult(
+            user_id=user.id,
+            skin_type=skin_type,
+            confidence_score=confidence_score,
+            recommendations=products
+        )
+        db.add(result)
+        db.commit()
+        db.refresh(result)
+        print(f"✅ Saved AnalysisResult ID: {result.id}")
+        return result
+    except Exception as e:
+        print(f"❌ DB Save Failed: {e}")
+        db.rollback()
+    finally:
+        db.close()
+
+
 @handler.add(MessageEvent, message=TextMessage)
 def handle_text_message(event):
     """
-    Handle Text messages: Promote image sending
+    Handle Text messages: Use Gemini AI to reply
     """
-    instruction_text = "สวัสดีครับ! กรุณาส่งรูปภาพใบหน้า (Selfie) ของคุณมาเพื่อให้ AI วิเคราะห์สภาพผิวได้เลยครับ หรือกดเมนูเพื่อเปิด Web App"
+    user_message = event.message.text
+    
+    # Get response from AI
+    ai_reply = get_chat_response(user_message)
+    
     line_bot_api.reply_message(
         event.reply_token,
-        TextSendMessage(text=instruction_text)
+        TextSendMessage(text=ai_reply)
     )
 
 if __name__ == "__main__":

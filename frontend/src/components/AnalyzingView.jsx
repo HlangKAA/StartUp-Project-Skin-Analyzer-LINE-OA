@@ -21,8 +21,8 @@ const AnalyzingView = ({ imageSrc }) => {
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center">
-      <div className="relative w-full max-w-sm aspect-3/4 rounded-2xl overflow-hidden shadow-2xl mx-4">
+    <div className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-4">
+      <div className="relative w-full max-w-sm aspect-[3/4] rounded-3xl overflow-hidden shadow-2xl border border-white/10">
         {/* Background Image */}
         <img
           src={imageSrc}

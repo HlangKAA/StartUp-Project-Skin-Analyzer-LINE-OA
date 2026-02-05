@@ -11,10 +11,20 @@
 :root {
   --primary-color: #6d28d9;
   --primary-light: #8b5cf6;
-  --secondary-color: #ec4899;
+  --secondary-color: #fb6f92; /* Pink Darker */
   --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
   --text-dark: #1f2937;
   --text-light: #6b7280;
+  --color-pink-bg: #ffe6ea;
+
+  font-family: "Kanit", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {

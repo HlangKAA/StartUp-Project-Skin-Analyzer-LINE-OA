@@ -8,5 +8,9 @@ pillow
 numpy
 python-multipart
 
+
 sqlalchemy
 psycopg2-binary
+mysql-connector-python
+pymysql
+google-generativeai

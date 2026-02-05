@@ -10,7 +10,7 @@ const CameraCapture = ({ onCapture, onCancel }) => {
 
   const videoConstraints = {
     facingMode: facingMode,
-    aspectRatio: 9 / 16, // Portrait aspect ratio
+    // aspectRatio removed to allow native camera resolution (usually 4:3) which feels less zoomed in
   };
 
   const capture = useCallback(() => {
