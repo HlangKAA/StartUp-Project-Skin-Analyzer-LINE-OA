@@ -39,8 +39,8 @@ run_tunnel.py
 
 # Models & Data (Backend)
 # Keep lightweight models if needed, but exclude large ones
-backend/models/*.pth
-backend/models/*.pkl
+# backend/models/*.pth
+# backend/models/*.pkl
 backend/models/*.h5
 backend/skin_app.db
 *.log
