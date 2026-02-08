@@ -1,0 +1,2 @@
+- https://www.canva.com/design/DAHAdmCqFmI/y7oaKIvdlwjYT2ewbieD4A/edit
+- https://www.figma.com/design/qfXgb6F1nIaVsrsC170RCI/Face-Detection-UI-Design--if-skin-no-care--but-pang-dek-care-na-?node-id=0-1&p=f
