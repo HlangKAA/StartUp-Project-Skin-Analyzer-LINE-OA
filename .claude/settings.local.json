@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(while read file)",
+      "Bash(do if [ -f \"$file\" ])",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(git rev-list:*)",
+      "Bash(git cat-file:*)",
+      "Read(//d/**)",
+      "Bash(sort:*)",
+      "Bash(git lfs:*)",
+      "Bash(git add:*)",
+      "Bash(git reset:*)",
+      "Bash(cat:*)",
+      "Bash(git for-each-ref:*)",
+      "Bash(awk:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

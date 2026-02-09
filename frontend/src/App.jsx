@@ -2,12 +2,18 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LiffProvider } from "@context/LiffContext";
 import { SkinAnalysisProvider } from "@features/skin-analysis/context/SkinAnalysisContext";
+import { LanguageProvider } from "@context/LanguageContext";
+
+// Layout
+import Layout from "@components/Layout";
+
+// Pages
 import WelcomePage from "@pages/WelcomePage";
 import CameraPage from "@pages/CameraPage";
 import AnalyzingPage from "@pages/AnalyzingPage";
 import ResultPage from "@pages/ResultPage";
-
-import { LanguageProvider } from "@context/LanguageContext";
+import ProfilePage from "@pages/ProfilePage";
+import AboutPage from "@pages/AboutPage";
 
 function App() {
   return (
@@ -15,13 +21,17 @@ function App() {
       <SkinAnalysisProvider>
         <LanguageProvider>
           <BrowserRouter>
-            <Routes>
-            <Route path="/" element={<WelcomePage />} />
-            <Route path="/camera" element={<CameraPage />} />
-            <Route path="/analyzing" element={<AnalyzingPage />} />
-            <Route path="/result" element={<ResultPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Layout>
+              <Routes>
+                <Route path="/" element={<WelcomePage />} />
+                <Route path="/camera" element={<CameraPage />} />
+                <Route path="/analyzing" element={<AnalyzingPage />} />
+                <Route path="/result" element={<ResultPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Layout>
           </BrowserRouter>
         </LanguageProvider>
       </SkinAnalysisProvider>

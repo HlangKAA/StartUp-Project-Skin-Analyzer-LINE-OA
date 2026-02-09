@@ -1,26 +1,21 @@
 import React, { useRef, useState, useCallback } from "react";
 import Webcam from "react-webcam";
-import { Camera, SwitchCamera, Image, X } from "lucide-react";
+import { Camera, SwitchCamera, Image, X, Lightbulb } from "lucide-react";
 
 const CameraCapture = ({ onCapture, onCancel }) => {
   const webcamRef = useRef(null);
   const fileInputRef = useRef(null);
-  const [facingMode, setFacingMode] = useState("user"); // "user" or "environment"
+  const [facingMode, setFacingMode] = useState("user");
   const [isCameraReady, setIsCameraReady] = useState(false);
+  const [showTips, setShowTips] = useState(false);
 
   const videoConstraints = {
     facingMode: facingMode,
-    // aspectRatio removed to allow native camera resolution (usually 4:3) which feels less zoomed in
   };
 
   const capture = useCallback(() => {
     const imageSrc = webcamRef.current.getScreenshot();
     if (imageSrc) {
-      // Convert base64 to blob/file if needed, but for preview we can just pass the string
-      // For consistency with File object, we might want to convert, but let's pass the data URL for now
-      // and let App.jsx handle the conversion if needed, or we adapt.
-      // Actually App.jsx expects a File object (initially), but verify flow.
-      // Let's convert base64 to File to keep it consistent with value passed from <input type="file">
       fetch(imageSrc)
         .then((res) => res.blob())
         .then((blob) => {
@@ -44,34 +39,77 @@ const CameraCapture = ({ onCapture, onCancel }) => {
 
   return (
     <div className="fixed inset-0 bg-black z-50 flex flex-col h-screen">
-      {/* Top Bar */}
-      <div className="absolute top-0 left-0 right-0 z-30 pt-safe-top px-4 py-4 flex justify-between items-center text-white bg-linear-to-b from-black/50 to-transparent">
+      {/* Top Bar - Pink Theme */}
+      <div className="absolute top-0 left-0 right-0 z-30 pt-safe-top px-4 py-4 flex justify-between items-center">
         <button
           onClick={onCancel}
-          className="bg-white/20 backdrop-blur-md p-2 rounded-full hover:bg-white/30 transition"
+          className="bg-white/20 backdrop-blur-md p-2.5 rounded-full hover:bg-white/30 transition"
         >
-          <X size={24} />
+          <X size={22} className="text-white" />
         </button>
-        <div className="bg-black/30 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10">
-          <span className="text-xs font-medium tracking-wide">
-            FACE ANALYSIS
-          </span>
+        <div className="bg-gradient-to-r from-pink-400 to-pink-500 px-5 py-2 rounded-full shadow-lg">
+          <span className="text-white text-sm font-semibold">Lumina Check</span>
         </div>
-        <div className="w-10"></div>
+        <button
+          onClick={() => setShowTips(!showTips)}
+          className="bg-white/20 backdrop-blur-md p-2.5 rounded-full hover:bg-white/30 transition"
+        >
+          <Lightbulb size={22} className="text-yellow-300" />
+        </button>
       </div>
+
+      {/* Photo Tips Modal */}
+      {showTips && (
+        <div className="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 animate-fade-in">
+          <div className="bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl">
+            <div className="text-center mb-4">
+              <div className="w-14 h-14 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Camera size={28} className="text-pink-500" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-800">
+                เคล็ดลับในการถ่ายรูป
+              </h3>
+            </div>
+            <div className="space-y-3 text-sm text-gray-600 mb-6">
+              <p className="flex items-start gap-2">
+                <span className="text-green-500">✓</span>
+                ถ่ายในที่มีแสงสว่างเพียงพอ
+              </p>
+              <p className="flex items-start gap-2">
+                <span className="text-green-500">✓</span>
+                ถ่ายตรงหน้าตรง ไม่เอียง
+              </p>
+              <p className="flex items-start gap-2">
+                <span className="text-green-500">✓</span>
+                ไม่ใส่แว่นตา/หมวก/ผ้าปิด
+              </p>
+              <p className="flex items-start gap-2">
+                <span className="text-green-500">✓</span>
+                ไม่แต่งหน้าเข้มจนเกินไป
+              </p>
+            </div>
+            <button
+              onClick={() => setShowTips(false)}
+              className="w-full bg-gradient-to-r from-pink-400 to-pink-500 text-white py-3 rounded-xl font-semibold"
+            >
+              เข้าใจแล้ว
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Camera View */}
       <div className="relative flex-1 bg-gray-900 w-full overflow-hidden">
         {!isCameraReady && (
           <div className="absolute inset-0 flex items-center justify-center text-white/50 z-0">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              <p className="text-sm">Starting Camera...</p>
+              <div className="w-10 h-10 border-3 border-pink-300/30 border-t-pink-400 rounded-full animate-spin"></div>
+              <p className="text-sm">กำลังเปิดกล้อง...</p>
             </div>
           </div>
         )}
 
-        {/* Webcam Container - Force Full Cover */}
+        {/* Webcam */}
         <div className="absolute inset-0 z-10">
           <Webcam
             audio={false}
@@ -85,32 +123,59 @@ const CameraCapture = ({ onCapture, onCancel }) => {
           />
         </div>
 
-        {/* Face Overlay Mask */}
+        {/* Face Overlay - Corner Brackets Style */}
         <div className="absolute inset-0 z-20 pointer-events-none flex flex-col items-center justify-center">
-          {/* The oval mask - creating a "hole" effect using visual trickery or just a border */}
-          <div className="relative w-64 h-84 border-2 border-white/90 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.5)]">
-            {/* Scanning line animation hint */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-3 bg-red-400 rounded-full -mt-1 shadow-[0_0_10px_rgba(248,113,113,0.8)]"></div>
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-3 bg-red-400 rounded-full -mb-1 shadow-[0_0_10px_rgba(248,113,113,0.8)]"></div>
+          {/* Darkened overlay with transparent center */}
+          <div className="absolute inset-0 bg-black/40"></div>
 
-            {/* Corner markers */}
-            <div className="absolute top-12 left-0 w-1.5 h-12 border-l-2 border-white/60 rounded-l-full"></div>
-            <div className="absolute top-12 right-0 w-1.5 h-12 border-r-2 border-white/60 rounded-r-full"></div>
+          {/* Face frame container */}
+          <div className="relative w-64 h-80">
+            {/* Clear center area */}
+            <div className="absolute inset-0 bg-black/0 rounded-[40%] shadow-[0_0_0_9999px_rgba(0,0,0,0.4)]"></div>
+
+            {/* Corner brackets - Top Left */}
+            <div className="absolute top-0 left-4">
+              <div className="w-12 h-1 bg-white rounded-full"></div>
+              <div className="w-1 h-12 bg-white rounded-full"></div>
+            </div>
+
+            {/* Corner brackets - Top Right */}
+            <div className="absolute top-0 right-4 flex flex-col items-end">
+              <div className="w-12 h-1 bg-white rounded-full"></div>
+              <div className="w-1 h-12 bg-white rounded-full self-end"></div>
+            </div>
+
+            {/* Corner brackets - Bottom Left */}
+            <div className="absolute bottom-0 left-4 flex flex-col justify-end">
+              <div className="w-1 h-12 bg-white rounded-full"></div>
+              <div className="w-12 h-1 bg-white rounded-full"></div>
+            </div>
+
+            {/* Corner brackets - Bottom Right */}
+            <div className="absolute bottom-0 right-4 flex flex-col items-end justify-end">
+              <div className="w-1 h-12 bg-white rounded-full self-end"></div>
+              <div className="w-12 h-1 bg-white rounded-full"></div>
+            </div>
           </div>
 
-          <p className="absolute bottom-1/4 text-white/90 text-sm font-medium text-shadow drop-shadow-md px-6 text-center bg-black/40 backdrop-blur-sm py-2 rounded-full mt-8">
-            Align your face within the frame
-          </p>
+          {/* Instruction text */}
+          <div className="absolute bottom-32 left-0 right-0 flex justify-center">
+            <div className="bg-pink-500/90 backdrop-blur-sm px-5 py-2.5 rounded-full">
+              <p className="text-white text-sm font-medium">
+                วางใบหน้าให้อยู่ในกรอบ
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Bottom Controls */}
-      <div className="h-auto bg-black pt-6 pb-8 px-10 flex items-center justify-between z-30 pb-safe-bottom">
-        {/* Upload Button - Properly Hidden Input */}
+      {/* Bottom Controls - Pink Theme */}
+      <div className="bg-gradient-to-t from-pink-50 to-white pt-6 pb-8 px-10 flex items-center justify-between z-30 pb-safe-bottom">
+        {/* Upload Button */}
         <div className="relative">
           <button
             onClick={() => fileInputRef.current.click()}
-            className="w-12 h-12 rounded-full bg-gray-800 text-white flex items-center justify-center hover:bg-gray-700 transition border border-gray-700"
+            className="w-14 h-14 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center hover:bg-pink-200 transition shadow-lg"
           >
             <Image size={24} />
           </button>
@@ -119,23 +184,24 @@ const CameraCapture = ({ onCapture, onCancel }) => {
             ref={fileInputRef}
             accept="image/*"
             className="hidden"
-            style={{ display: "none" }} // Force hide inline as backup
             onChange={handleFileUpload}
           />
         </div>
 
-        {/* Capture Button */}
+        {/* Capture Button - Pink Ring */}
         <button
           onClick={capture}
-          className="w-20 h-20 rounded-full border-4 border-white/30 flex items-center justify-center p-1.5 hover:scale-105 transition active:scale-95 touch-manipulation"
+          className="w-20 h-20 rounded-full border-4 border-pink-400 flex items-center justify-center p-1.5 hover:scale-105 transition active:scale-95 touch-manipulation shadow-lg"
         >
-          <div className="w-full h-full bg-white rounded-full shadow-[0_0_20px_rgba(255,255,255,0.4)]"></div>
+          <div className="w-full h-full bg-gradient-to-br from-pink-400 to-pink-500 rounded-full shadow-inner flex items-center justify-center">
+            <Camera size={28} className="text-white" />
+          </div>
         </button>
 
         {/* Switch Camera */}
         <button
           onClick={toggleCamera}
-          className="w-12 h-12 rounded-full bg-gray-800 text-white flex items-center justify-center hover:bg-gray-700 transition border border-gray-700"
+          className="w-14 h-14 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center hover:bg-pink-200 transition shadow-lg"
         >
           <SwitchCamera size={24} />
         </button>
