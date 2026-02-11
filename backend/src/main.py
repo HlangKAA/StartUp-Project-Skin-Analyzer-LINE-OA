@@ -5,21 +5,23 @@ from typing import List
 # Add the project root to sys.path to ensure imports work correctly
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fastapi import FastAPI, Request, HTTPException, Header, UploadFile, File, Form, Depends
+from fastapi import FastAPI, Request, HTTPException, Header, UploadFile, File, Form, Depends, Body
 from fastapi.middleware.cors import CORSMiddleware
-from linebot import LineBotApi, WebhookHandler
-from linebot.exceptions import InvalidSignatureError
-from linebot.models import MessageEvent, TextMessage, TextSendMessage, ImageMessage
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
+from datetime import date
+from typing import Optional
 
 # Local imports
 from src.skin_classifier import classifier
-from src.database import engine, get_db, Base
-from src.models import User, AnalysisResult
+from src.database import engine, get_db, Base, SessionLocal
+from src.models import User, AnalysisResult, Product
 from src import recommender
-from src.database import SessionLocal # Import SessionLocal for manual session management
-from src.ai_chat import get_chat_response
+
+# Import LINE handlers from separated module
+from src.line_handlers import handler, line_bot_api, send_flex_to_user
 
 # Load environment variables
 load_dotenv()
@@ -29,37 +31,31 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
-# Add CORS Middleware to allow requests from LIFF (frontend)
+# Mount static folder for product images
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Add CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # In production, replace * with your specific frontend domain/LIFF URL
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# LINE API Credentials
-CHANNEL_SECRET = os.getenv("CHANNEL_SECRET")
-CHANNEL_ACCESS_TOKEN = os.getenv("CHANNEL_ACCESS_TOKEN")
-
-if not CHANNEL_SECRET or not CHANNEL_ACCESS_TOKEN:
-    print("CRITICAL WARNING: LINE Channel Secret or Access Token not set in .env file.")
-
-line_bot_api = LineBotApi(CHANNEL_ACCESS_TOKEN)
-handler = WebhookHandler(CHANNEL_SECRET)
-
 @app.get("/")
 def root():
-    return {"status": "ok", "message": "Skin Analyzer Backend is running (with DB support)"}
+    return {"status": "ok", "message": "Skin Analyzer Backend is running"}
 
 @app.post("/callback")
 async def callback(request: Request, x_line_signature: str = Header(None)):
     """
-    Webhook verification endpoint for LINE.
+    Webhook endpoint for LINE.
     """
     body = await request.body()
     body_decoded = body.decode("utf-8")
     
+    from linebot.exceptions import InvalidSignatureError
     try:
         handler.handle(body_decoded, x_line_signature)
     except InvalidSignatureError:
@@ -67,7 +63,15 @@ async def callback(request: Request, x_line_signature: str = Header(None)):
     
     return "OK"
 
-# --- API Endpoints for Frontend (LIFF) ---
+# --- Request Schemas ---
+
+class UserUpdate(BaseModel):
+    display_name: Optional[str] = None
+    picture_url: Optional[str] = None
+    gender: Optional[str] = None
+    birth_date: Optional[date] = None
+
+# --- API Endpoints ---
 
 @app.post("/api/analyze")
 async def analyze_skin(
@@ -79,6 +83,8 @@ async def analyze_skin(
     Analyze uploaded image, save result to DB, and return result + products.
     """
     try:
+        print(f"Processing API request for line_user_id: {line_user_id}")
+        
         # 1. Read image bytes
         image_bytes = await file.read()
         
@@ -88,21 +94,18 @@ async def analyze_skin(
         confidence_score = prediction['confidence']
         
         # 3. Get Recommendations
-        products = recommender.get_recommendations(skin_type)
+        products = recommender.get_recommendations(skin_type, db)
         
-        # 4. Save to Database
-        print(f"Processing API request for line_user_id: {line_user_id}")
-        
-        # 4a. Get or Create User
+        # 4. Get or Create User
         user = db.query(User).filter(User.line_user_id == line_user_id).first()
         if not user:
-            print(f"User {line_user_id} not found (API), creating new user.")
+            print(f"User {line_user_id} not found, creating new user.")
             user = User(line_user_id=line_user_id)
             db.add(user)
             db.commit()
             db.refresh(user)
             
-        # 4b. Create Analysis Result
+        # 5. Create Analysis Result
         result = AnalysisResult(
             user_id=user.id,
             skin_type=skin_type,
@@ -112,7 +115,7 @@ async def analyze_skin(
         db.add(result)
         db.commit()
         db.refresh(result)
-        print(f"✅ Saved AnalysisResult ID: {result.id} (Via API)")
+        print(f"✅ Saved AnalysisResult ID: {result.id}")
         
         return {
             "success": True,
@@ -126,6 +129,27 @@ async def analyze_skin(
         print(f"Error in /api/analyze: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.post("/api/send-flex-result")
+async def send_flex_result(
+    line_user_id: str = Form(...),
+    skin_type: str = Form(...),
+    confidence: float = Form(...),
+    result_id: int = Form(...)
+):
+    """
+    Send Flex Message with analysis result to user via LINE push message.
+    """
+    try:
+        success = send_flex_to_user(line_user_id, skin_type, confidence, result_id)
+        if success:
+            return {"success": True, "message": "Flex message sent successfully"}
+        else:
+            raise HTTPException(status_code=500, detail="Failed to send flex message")
+    
+    except Exception as e:
+        print(f"Error sending flex message: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/api/history/{line_user_id}")
 def get_user_history(line_user_id: str, db: Session = Depends(get_db)):
     """
@@ -135,8 +159,9 @@ def get_user_history(line_user_id: str, db: Session = Depends(get_db)):
     if not user:
         return {"history": []}
     
-    # Sort by latest first
-    results = db.query(AnalysisResult).filter(AnalysisResult.user_id == user.id).order_by(AnalysisResult.created_at.desc()).all()
+    results = db.query(AnalysisResult).filter(
+        AnalysisResult.user_id == user.id
+    ).order_by(AnalysisResult.created_at.desc()).all()
     
     history_data = []
     for r in results:
@@ -149,95 +174,117 @@ def get_user_history(line_user_id: str, db: Session = Depends(get_db)):
         
     return {"history": history_data}
 
-# --- LINE Message Handlers ---
-
-@handler.add(MessageEvent, message=ImageMessage)
-def handle_image_message(event):
+@app.get("/api/user/{line_user_id}")
+def get_user_profile(line_user_id: str, db: Session = Depends(get_db)):
     """
-    Handle Image messages: Download image -> Predict -> Reply
-    Kept for backward compatibility with the Chatbot mode.
+    Get user profile details.
     """
-    message_id = event.message.id
+    user = db.query(User).filter(User.line_user_id == line_user_id).first()
+    if not user:
+        # Return default structure if user not found yet
+        return {
+            "line_user_id": line_user_id,
+            "display_name": None,
+            "picture_url": None,
+            "status_message": None,
+            "gender": None,
+            "birth_date": None
+        }
     
-    try:
-        # Get image content from LINE
-        message_content = line_bot_api.get_message_content(message_id)
-        image_bytes = message_content.content
-        
-        # Run inference
-        prediction = classifier.predict(image_bytes)
-        skin_type = prediction['skin_type']
-        confidence = prediction.get('confidence', 0.0) # Ensure confidence exists
-        
-        # Get Recommendations
-        products = recommender.get_recommendations(skin_type)
+    return {
+        "id": user.id,
+        "line_user_id": user.line_user_id,
+        "display_name": user.display_name,
+        "picture_url": user.picture_url,
+        "status_message": user.status_message,
+        "gender": user.gender,
+        "birth_date": user.birth_date
+    }
 
-        # Save to DB (Synchronously for Webhook)
-        line_user_id = event.source.user_id
-        save_result_to_db(line_user_id, skin_type, confidence, products)
-        
-        # Reply to user
-        reply_text = f"ผลการวิเคราะห์: {skin_type} (ความมั่นใจ {confidence}%)"
-        
-        line_bot_api.reply_message(
-            event.reply_token,
-            TextSendMessage(text=reply_text)
-        )
-    except Exception as e:
-        print(f"Error handling image: {e}")
-        line_bot_api.reply_message(
-            event.reply_token,
-            TextSendMessage(text="ขออภัย ระบบเกิดข้อผิดพลาดในการประมวลผลรูปภาพ")
-        )
-
-def save_result_to_db(line_user_id, skin_type, confidence_score, products):
-    """Helper function to save results to DB (used by both API and Webhook)"""
-    db = SessionLocal()
-    try:
-        # Get or Create User
-        user = db.query(User).filter(User.line_user_id == line_user_id).first()
-        if not user:
-            print(f"User {line_user_id} not found, creating new user.")
-            user = User(line_user_id=line_user_id)
-            db.add(user)
-            db.commit()
-            db.refresh(user)
-            
-        print(f"Saving analysis for User ID: {user.id}")
-        
-        # Create Result
-        result = AnalysisResult(
-            user_id=user.id,
-            skin_type=skin_type,
-            confidence_score=confidence_score,
-            recommendations=products
-        )
-        db.add(result)
+@app.put("/api/user/{line_user_id}")
+def update_user_profile(
+    line_user_id: str, 
+    profile: UserUpdate, 
+    db: Session = Depends(get_db)
+):
+    """
+    Update user profile details.
+    """
+    user = db.query(User).filter(User.line_user_id == line_user_id).first()
+    
+    # If user doesn't exist, create one (lazy creation)
+    if not user:
+        user = User(line_user_id=line_user_id)
+        db.add(user)
         db.commit()
-        db.refresh(result)
-        print(f"✅ Saved AnalysisResult ID: {result.id}")
-        return result
-    except Exception as e:
-        print(f"❌ DB Save Failed: {e}")
-        db.rollback()
-    finally:
-        db.close()
-
-
-@handler.add(MessageEvent, message=TextMessage)
-def handle_text_message(event):
-    """
-    Handle Text messages: Use Gemini AI to reply
-    """
-    user_message = event.message.text
+        db.refresh(user)
     
-    # Get response from AI
-    ai_reply = get_chat_response(user_message)
+    # Update fields if provided
+    if profile.display_name is not None:
+        user.display_name = profile.display_name
+    if profile.picture_url is not None:
+        user.picture_url = profile.picture_url
+    if profile.gender is not None:
+        user.gender = profile.gender
+    if profile.birth_date is not None:
+        user.birth_date = profile.birth_date
+        
+    db.commit()
+    db.refresh(user)
     
-    line_bot_api.reply_message(
-        event.reply_token,
-        TextSendMessage(text=ai_reply)
-    )
+    return {
+        "success": True,
+        "user": {
+            "id": user.id,
+            "line_user_id": user.line_user_id,
+            "display_name": user.display_name,
+            "picture_url": user.picture_url,
+            "gender": user.gender,
+            "birth_date": user.birth_date
+        }
+    }
+
+# --- Product API Endpoints ---
+
+def product_to_dict(p: Product):
+    """Convert Product model to dict"""
+    return {
+        "id": p.id,
+        "name": p.name,
+        "brand": p.brand,
+        "describe": p.describe,
+        "properties": p.properties,
+        "price": p.price,
+        "image_url": f"/static/{p.img_path}" if p.img_path else None,
+        "target_skin_type": p.target_skin_type,
+        "product_type": p.product_type,
+        "shopee_url": p.shopee_url,
+        "lazada_url": p.lazada_url
+    }
+
+@app.get("/api/products")
+def get_all_products(db: Session = Depends(get_db)):
+    """Get all products"""
+    products = db.query(Product).all()
+    return {"products": [product_to_dict(p) for p in products]}
+
+@app.get("/api/products/skin-type/{skin_type}")
+def get_products_by_skin_type(skin_type: str, db: Session = Depends(get_db)):
+    """Get products recommended for a skin type"""
+    skin_type_lower = skin_type.lower()
+    products = db.query(Product).filter(
+        (Product.target_skin_type == skin_type_lower) | 
+        (Product.target_skin_type == "all")
+    ).all()
+    return {"products": [product_to_dict(p) for p in products]}
+
+@app.get("/api/products/{product_id}")
+def get_product(product_id: int, db: Session = Depends(get_db)):
+    """Get single product by ID"""
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product_to_dict(product)
 
 if __name__ == "__main__":
     import uvicorn

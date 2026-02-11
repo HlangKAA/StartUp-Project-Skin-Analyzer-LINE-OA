@@ -1,15 +1,46 @@
-def get_recommendations(skin_type: str):
+from sqlalchemy.orm import Session
+from src.models import Product
+
+
+def get_recommendations(skin_type: str, db: Session = None):
     """
     Returns a list of recommended products based on skin type.
-    This is a basic rule-based implementation. 
-    In the future, this could query a product database.
+    If db session is provided, queries from database. Otherwise, returns fallback data.
     """
     skin_type = skin_type.lower()
     
-    products = []
+    # If database session provided, query from Product table
+    if db:
+        products = db.query(Product).filter(
+            (Product.target_skin_type == skin_type) | 
+            (Product.target_skin_type == "all")
+        ).limit(5).all()
+        
+        if products:
+            return [_product_to_dict(p) for p in products]
     
+    # Fallback to hardcoded products if no DB or no products found
+    return _get_fallback_products(skin_type)
+
+
+def _product_to_dict(p: Product):
+    """Convert Product model to dictionary"""
+    return {
+        "id": p.id,
+        "name": p.name,
+        "brand": p.brand,
+        "price": p.price,
+        "image_url": f"/static/{p.img_path}" if p.img_path else None,
+        "description": p.describe,
+        "shopee_url": p.shopee_url,
+        "lazada_url": p.lazada_url
+    }
+
+
+def _get_fallback_products(skin_type: str):
+    """Fallback hardcoded products when database is empty"""
     if "dry" in skin_type:
-        products = [
+        return [
             {
                 "id": 1,
                 "name": "Hydrating Moisture Cream",
@@ -28,7 +59,7 @@ def get_recommendations(skin_type: str):
             }
         ]
     elif "oily" in skin_type:
-        products = [
+        return [
             {
                 "id": 3,
                 "name": "Oil-Free Matte Gel",
@@ -46,8 +77,8 @@ def get_recommendations(skin_type: str):
                 "description": "Exfoliates and unclogs pores."
             }
         ]
-    else: # Normal or other
-        products = [
+    else:  # Normal or other
+        return [
             {
                 "id": 5,
                 "name": "Daily Balance Moisturizer",
@@ -56,7 +87,7 @@ def get_recommendations(skin_type: str):
                 "image_url": "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&q=80&w=300",
                 "description": "Maintains natural moisture balance."
             },
-             {
+            {
                 "id": 6,
                 "name": "Brightening Vitamin C Serum",
                 "brand": "Glow & Fresh",
@@ -65,5 +96,3 @@ def get_recommendations(skin_type: str):
                 "description": "Radiance booster for all skin types."
             }
         ]
-        
-    return products
