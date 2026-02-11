@@ -1,22 +1,107 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, History, Camera, Settings } from "lucide-react";
+import { User, History, Camera, Settings, Edit2, Save, X, Calendar, Smile } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
 import { useLanguage } from "@context/LanguageContext";
+import { getUserProfile, updateUserProfile } from "@services/api";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const { profile, isLoggedIn } = useLiff();
+  const { lineProfile, isLoggedIn, isLiffReady } = useLiff();
   const { t } = useLanguage();
 
+  const [dbProfile, setDbProfile] = useState(null);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [formData, setFormData] = useState({
+    display_name: "",
+    gender: "",
+    birth_date: "",
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Fetch user profile from backend when LIFF is ready
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (isLiffReady && lineProfile?.userId) {
+        setIsLoading(true);
+        try {
+          const data = await getUserProfile(lineProfile.userId);
+          if (data) {
+            setDbProfile(data);
+            
+            // Logic: Use DB display_name if available, otherwise LIFF display_name
+            const initialDisplayName = data.display_name || lineProfile.displayName;
+            
+            setFormData({
+              display_name: initialDisplayName,
+              gender: data.gender || "",
+              birth_date: data.birth_date || "",
+            });
+          }
+        } catch (error) {
+          console.error("Failed to fetch profile", error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchProfile();
+  }, [isLiffReady, lineProfile]);
+
+  const handleSave = async () => {
+    if (!lineProfile?.userId) {
+      alert("ไม่พบข้อมูลผู้ใช้ LINE (Guest Mode ไม่สามารถบันทึกได้)");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const updatedData = {
+        // Use current formData or fallback to LINE Profile if empty/cleared (though input prevents empty usually)
+        display_name: formData.display_name || lineProfile.displayName, 
+        gender: formData.gender,
+        birth_date: formData.birth_date || null,
+        
+        // Also save current LINE picture URL to DB to persist it
+        picture_url: lineProfile.pictureUrl || null
+      };
+
+      console.log("Saving profile data:", updatedData); // Debug log
+
+      const response = await updateUserProfile(lineProfile.userId, updatedData);
+      
+      if (response && response.success) {
+        setDbProfile(response.user);
+        setIsEditingName(false);
+        alert("บันทึกข้อมูลสำเร็จ");
+      } else {
+         console.error("Save failed response:", response);
+         alert("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    } catch (error) {
+      console.error("Failed to update profile", error);
+      alert("เกิดข้อผิดพลาดในการบันทึก: " + (error.message || "Unknown error"));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Display Logic:
+  // 1. DB Display Name -> 2. LINE Display Name -> 3. "ผู้ใช้งาน"
+  const currentDisplayName = dbProfile?.display_name || lineProfile?.displayName || "ผู้ใช้งาน";
+  
+  // 1. DB Picture -> 2. LINE Picture -> 3. Placeholder
+  const currentPictureUrl = dbProfile?.picture_url || lineProfile?.pictureUrl;
+
   return (
-    <div className="px-4 py-6 animate-fade-in">
+    <div className="px-4 py-6 animate-fade-in pb-24">
       {/* Profile Header */}
       <div className="bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl p-6 text-white text-center mb-6 shadow-lg">
-        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/30 overflow-hidden">
-          {profile?.pictureUrl ? (
+        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/30 overflow-hidden relative">
+          {currentPictureUrl ? (
             <img
-              src={profile.pictureUrl}
+              src={currentPictureUrl}
               alt="Profile"
               className="w-full h-full object-cover"
             />
@@ -26,9 +111,47 @@ const ProfilePage = () => {
             </div>
           )}
         </div>
-        <h2 className="text-xl font-bold mb-1">
-          {profile?.displayName || "ผู้ใช้งาน"}
-        </h2>
+
+        {/* Name Section with Edit Mode */}
+        <div className="flex items-center justify-center gap-2 mb-1 min-h-[40px]">
+          {isEditingName ? (
+            <div className="flex items-center gap-2 bg-white/20 rounded-lg p-1">
+              <input
+                type="text"
+                value={formData.display_name}
+                onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
+                className="bg-transparent border-none text-white placeholder-white/50 text-center focus:ring-0 w-32 font-bold"
+                placeholder="ชื่อของคุณ"
+                autoFocus
+              />
+              <button onClick={handleSave} className="p-1 hover:bg-white/20 rounded-full">
+                <Save size={16} />
+              </button>
+              <button 
+                onClick={() => {
+                  setIsEditingName(false);
+                  setFormData(prev => ({ ...prev, display_name: currentDisplayName }));
+                }} 
+                className="p-1 hover:bg-white/20 rounded-full"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <h2 className="text-xl font-bold truncate max-w-[200px]">
+                {currentDisplayName}
+              </h2>
+              <button 
+                onClick={() => setIsEditingName(true)}
+                className="opacity-70 hover:opacity-100 transition-opacity"
+              >
+                <Edit2 size={16} />
+              </button>
+            </>
+          )}
+        </div>
+
         <p className="text-pink-100 text-sm">
           {isLoggedIn ? "LINE Connected" : "Guest Mode"}
         </p>
@@ -46,6 +169,53 @@ const ProfilePage = () => {
         </div>
       </div>
 
+      {/* Personal Info Settings */}
+      <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-pink-100 mb-6">
+        <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2">
+          <Settings size={18} className="text-pink-500" />
+          ข้อมูลส่วนตัว
+        </h3>
+        
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
+              <Smile size={14} /> เพศ
+            </label>
+            <select
+              value={formData.gender}
+              onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+              className="w-full bg-pink-50/50 border border-pink-100 rounded-xl px-4 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-200 transition-all"
+            >
+              <option value="">ระบุเพศ</option>
+              <option value="male">ชาย</option>
+              <option value="female">หญิง</option>
+              <option value="lgbtq">LGTBQ+</option>
+              <option value="not_specified">ไม่ระบุ</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
+              <Calendar size={14} /> วันเกิด
+            </label>
+            <input
+              type="date"
+              value={formData.birth_date}
+              onChange={(e) => setFormData({ ...formData, birth_date: e.target.value })}
+              className="w-full bg-pink-50/50 border border-pink-100 rounded-xl px-4 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-200 transition-all"
+            />
+          </div>
+
+          <button 
+            onClick={handleSave}
+            disabled={isLoading}
+            className="w-full bg-pink-100 text-pink-600 py-2 rounded-xl font-medium mt-2 hover:bg-pink-200 transition-colors disabled:opacity-50"
+          >
+            {isLoading ? "กำลังบันทึก..." : "บันทึกข้อมูล"}
+          </button>
+        </div>
+      </div>
+
       {/* Action Buttons */}
       <div className="space-y-3">
         <button
@@ -56,14 +226,12 @@ const ProfilePage = () => {
           เริ่มวิเคราะห์ผิวหน้า
         </button>
 
-        <button className="w-full bg-white/80 backdrop-blur-sm text-gray-700 py-4 rounded-2xl font-medium flex items-center justify-center gap-2 border border-pink-100 shadow-sm hover:bg-white transition-colors">
+        <button 
+          onClick={() => navigate("/history")}
+          className="w-full bg-white/80 backdrop-blur-sm text-gray-700 py-4 rounded-2xl font-medium flex items-center justify-center gap-2 border border-pink-100 shadow-sm hover:bg-white transition-colors"
+        >
           <History size={20} />
           ดูประวัติการวิเคราะห์
-        </button>
-
-        <button className="w-full bg-white/80 backdrop-blur-sm text-gray-700 py-4 rounded-2xl font-medium flex items-center justify-center gap-2 border border-pink-100 shadow-sm hover:bg-white transition-colors">
-          <Settings size={20} />
-          ตั้งค่า
         </button>
       </div>
     </div>

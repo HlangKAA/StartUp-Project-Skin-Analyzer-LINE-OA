@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Camera, User, Info, ChevronLeft } from "lucide-react";
+import { Camera, User, ChevronLeft, ShoppingBag, Heart } from "lucide-react";
 
 // Page titles for header
 const pageTitles = {
@@ -10,14 +10,16 @@ const pageTitles = {
   "/result": "ผลวิเคราะห์",
   "/profile": "โปรไฟล์",
   "/about": "เกี่ยวกับ",
+  "/shop": "Lumina Shop",
+  "/favorites": "สิ่งที่ชอบ",
 };
 
 // Navigation items
 const navItems = [
-  { path: "/", icon: Home, label: "หน้าหลัก" },
-  { path: "/camera", icon: Camera, label: "วิเคราะห์" },
+  { path: "/shop", icon: ShoppingBag, label: "สินค้า" },
+  { path: "/camera", icon: Camera, label: "สแกนผิว" },
+  { path: "/favorites", icon: Heart, label: "สิ่งที่ชอบ" },
   { path: "/profile", icon: User, label: "โปรไฟล์" },
-  { path: "/about", icon: Info, label: "เกี่ยวกับ" },
 ];
 
 function BottomNav() {
@@ -25,7 +27,10 @@ function BottomNav() {
   const navigate = useNavigate();
 
   // Hide nav on camera, analyzing and result pages (fullscreen experiences)
-  if (["/camera", "/analyzing", "/result"].includes(location.pathname)) {
+  if (
+    ["/camera", "/analyzing", "/result"].includes(location.pathname) ||
+    location.pathname.startsWith("/product")
+  ) {
     return null;
   }
 

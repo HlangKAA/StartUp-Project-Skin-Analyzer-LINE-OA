@@ -1,12 +1,13 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { RefreshCw, User, ArrowRight } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
 import { useSkinAnalysis } from "@features/skin-analysis/context/SkinAnalysisContext";
 import { getSkinTypeColor } from "@utils/skinTypeColors";
-import { createResultFlexMessage } from "@utils/flex_templates";
+// import { createResultFlexMessage } from "@utils/flex_templates"; 
 import ProductCarousel from "@/components/ProductCarousel";
 import Swal from 'sweetalert2';
+import axios from "axios";
 import { useLanguage } from "@context/LanguageContext";
 
 const ResultPage = () => {
@@ -42,17 +43,26 @@ const ResultPage = () => {
         }
       });
 
-      const { skin_type, confidence, recommendations } = analysisResult;
-      const flexMessage = createResultFlexMessage(skin_type, confidence, recommendations);
+      // Backend Push Strategy: Bypass LIFF limitations by asking Backend to send the Flex Message
+      const formData = new FormData();
+      formData.append("line_user_id", lineProfile?.userId); // Use lineProfile from context
+      formData.append("skin_type", skin_type);
+      formData.append("confidence", confidence);
+      formData.append("result_id", 0); // Default ID if not saved yet
       
-      await liff.sendMessages([flexMessage]);
+      // Use environment variable for API URL or default to relative path
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      await axios.post(`${apiUrl}/api/send-flex-result`, formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
       
+      // Success Alert
       await Swal.fire({
         icon: 'success',
-        title: 'Sent!',
-        text: 'ส่งผลลัพธ์ไปที่แชทเรียบร้อยแล้ว!',
-        timer: 2000,
-        showConfirmButton: false
+        title: 'ส่งผลวิเคราะห์เรียบร้อย',
+        text: 'ผลการวิเคราะห์ถูกส่งไปยังแชทไลน์ของคุณแล้วค่ะ',
+        confirmButtonColor: '#FF8FAB',
+        timer: 2000
       });
       
       closeWindow();
@@ -60,8 +70,9 @@ const ResultPage = () => {
       console.error("Error sending message", err);
       Swal.fire({
         icon: 'error',
-        title: 'Oops...',
-        text: 'ไม่สามารถส่งข้อความได้ (กรุณาตรวจสอบสิทธิ์ Chat Message Write หรือเปิดใน LINE App)',
+        title: 'Send Failed',
+        text: `Error: ${err.message || 'Unknown error'} (${err.code || 'No code'})`,
+        footer: 'โปรดลองปิด-เปิด LIFF ใหม่ หรือเช็คสิทธิ์ chat_message.write',
         confirmButtonColor: '#FF8FAB'
       });
     }

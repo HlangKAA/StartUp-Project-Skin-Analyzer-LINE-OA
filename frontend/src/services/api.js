@@ -34,3 +34,60 @@ export const getUserHistory = async (lineUserId) => {
     return [];
   }
 };
+
+export const getUserProfile = async (lineUserId) => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/api/user/${lineUserId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Fetch profile failed", error);
+    return null;
+  }
+};
+
+export const updateUserProfile = async (lineUserId, profileData) => {
+  try {
+    const response = await axios.put(
+      `${API_BASE_URL}/api/user/${lineUserId}`,
+      profileData,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Update profile failed", error);
+    throw error;
+  }
+};
+
+export const getAllProducts = async () => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/api/products`);
+    return response.data.products;
+  } catch (error) {
+    console.error("Fetch products failed", error);
+    return [];
+  }
+};
+
+export const getProductsBySkinType = async (skinType) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/products/skin-type/${skinType}`,
+    );
+    return response.data.products;
+  } catch (error) {
+    console.error("Fetch products by skin type failed", error);
+    return [];
+  }
+};
+
+export const getProductById = async (productId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/products/${productId}`,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Fetch product failed", error);
+    return null;
+  }
+};

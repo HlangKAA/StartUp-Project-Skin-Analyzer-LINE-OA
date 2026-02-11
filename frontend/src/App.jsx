@@ -14,6 +14,8 @@ import AnalyzingPage from "@pages/AnalyzingPage";
 import ResultPage from "@pages/ResultPage";
 import ProfilePage from "@pages/ProfilePage";
 import AboutPage from "@pages/AboutPage";
+import ShopPage from "@pages/ShopPage";
+import ProductDetailPage from "@pages/ProductDetailPage";
 
 function App() {
   return (
@@ -29,6 +31,8 @@ function App() {
                 <Route path="/result" element={<ResultPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/shop" element={<ShopPage />} />
+                <Route path="/product/:id" element={<ProductDetailPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Layout>
