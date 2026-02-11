@@ -8,6 +8,7 @@ The frontend is a **React 19** LIFF (LINE Front-end Framework) application that 
 
 - **Skin analysis** via camera capture and AI classification
 - **LINE integration** for user authentication and result sharing
+- **E-commerce features** (Shop, Product Details) with AI matching
 - **Multi-language support** (Thai/English)
 - **Product recommendations** based on skin type
 
@@ -38,6 +39,7 @@ frontend/src/
 ├── components/
 │   ├── AnalyzingView.jsx     # Loading animation during API call
 │   ├── CameraCapture.jsx     # Webcam capture component
+│   ├── Layout.jsx            # Main layout wrapper with BottomNav
 │   └── ProductCarousel.jsx   # Product recommendation slider
 ├── context/
 │   ├── LiffContext.jsx       # LINE LIFF provider
@@ -49,7 +51,11 @@ frontend/src/
 │   ├── WelcomePage.jsx       # Landing page
 │   ├── CameraPage.jsx        # Camera capture
 │   ├── AnalyzingPage.jsx     # Loading state
-│   └── ResultPage.jsx        # Analysis results
+│   ├── ResultPage.jsx        # Analysis results
+│   ├── ShopPage.jsx          # Product catalog with AI Match
+│   ├── ProductDetailPage.jsx # Product details
+│   ├── ProfilePage.jsx       # User history/profile
+│   └── AboutPage.jsx         # App info
 ├── services/
 │   └── api.js                # Axios API client
 └── utils/
@@ -59,67 +65,41 @@ frontend/src/
 
 ---
 
-## Proposed Page Structure
+## Curret Page Structure
 
-| Route      | Page            | Purpose                                             |
-| ---------- | --------------- | --------------------------------------------------- |
-| `/`        | **HomePage**    | Landing with branding, quick actions, feature cards |
-| `/profile` | **ProfilePage** | LINE user info, analysis history                    |
-| `/analyze` | **AnalyzePage** | Camera → Analyzing → Result flow                    |
-| `/about`   | **AboutPage**   | App info, how it works, disclaimer                  |
+| Route           | Page                  | Purpose                                             |
+| --------------- | --------------------- | --------------------------------------------------- |
+| `/`             | **WelcomePage**       | Landing with branding, quick actions, feature cards |
+| `/camera`       | **CameraPage**        | Capture photo for analysis                          |
+| `/analyzing`    | **AnalyzingPage**     | Animated loading screen                             |
+| `/result`       | **ResultPage**        | Analysis result with recommended products           |
+| `/shop`         | **ShopPage**          | Browse products, filter by category/skin type       |
+| `/product/:id`  | **ProductDetailPage** | Detailed product info, buy links (Shopee/Lazada)    |
+| `/profile`      | **ProfilePage**       | User info and past analysis history                 |
+| `/about`        | **AboutPage**         | App info, how it works                              |
+| `/favorites`    | *(Planned)*           | User's favorite products                            |
 
 ---
 
 ## Page Designs
 
-### HomePage (`/`)
+### ShopPage (`/shop`)
 
-| Section       | Content                                          |
-| ------------- | ------------------------------------------------ |
-| Hero          | "Lumina" branding, welcome message               |
-| Quick Actions | "Start Analysis" CTA button                      |
-| Features      | 3 cards: AI Analysis, Product Recs, Chat Support |
-| Style         | Pink gradient, glassmorphism cards               |
+- **AI Personal Match**: Toggles recommendations based on user's skin type.
+- **Search & Filter**: Search by name, filter by category (Cleanser, Serum, etc.).
+- **Product Grid**: Displays products with price, brand, and "Match Score" badge.
 
-### ProfilePage (`/profile`)
+### ProductDetailPage (`/product/:id`)
 
-| Section | Content                                 |
-| ------- | --------------------------------------- |
-| Header  | LINE profile picture + display name     |
-| Stats   | Total analyses, member since date       |
-| History | List from `/api/history/{line_user_id}` |
-| Actions | "Analyze Again" button                  |
-
-### AnalyzePage (`/analyze`)
-
-| Step          | Component                           |
-| ------------- | ----------------------------------- |
-| 1. Capture    | `CameraCapture.jsx`                 |
-| 2. Processing | `AnalyzingView.jsx`                 |
-| 3. Result     | Result display with recommendations |
-
-### AboutPage (`/about`)
-
-| Section      | Content              |
-| ------------ | -------------------- |
-| App Info     | Version, description |
-| How It Works | 3-step process       |
-| Disclaimer   | AI accuracy notice   |
-
----
-
-## Shared Components (New)
+- **Product Info**: Large image, brand, price, description.
+- **Match Score**: Shows how well the product fits the user's skin type (e.g., "95% Match - EXCELLENT").
+- **External Links**: Direct buttons to Shopee/Lazada.
 
 ### Layout.jsx
 
-- Wrapper component with consistent header/footer
-- Contains the bottom navigation bar
-
-### BottomNav.jsx
-
-- Fixed bottom navigation with 4 icons
-- Routes: Home, Analyze, Profile, About
-- Highlights active route
+- Wraps all pages.
+- **Header**: Dynamic title, back button.
+- **BottomNav**: Fixed navigation (Shop, Camera, Favorites, Profile).
 
 ---
 
@@ -140,18 +120,13 @@ frontend/src/
 
 ```
 ┌─────────────┐
-│  HomePage   │
+│ WelcomePage │
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐     ┌─────────────┐
-│AnalyzePage  │────▶│  Camera     │
+│  Camera     │────▶│ Analyzing   │
 └──────┬──────┘     └──────┬──────┘
-       │                   │
-       │                   ▼
-       │            ┌─────────────┐
-       │            │ Analyzing...│
-       │            └──────┬──────┘
        │                   │
        │                   ▼
        │            ┌─────────────┐
@@ -159,9 +134,9 @@ frontend/src/
                     └──────┬──────┘
                            │
                            ▼
-                    ┌─────────────┐
-                    │ ProfilePage │ (History)
-                    └─────────────┘
+┌─────────────┐     ┌─────────────┐
+│   Shop      │◀────│   Profile   │
+└─────────────┘     └─────────────┘
 ```
 
 ---
@@ -193,9 +168,6 @@ npm run build
 
 ## Next Steps
 
-1. Create `Layout.jsx` and `BottomNav.jsx` components
-2. Implement `HomePage.jsx` with hero and feature cards
-3. Implement `ProfilePage.jsx` with history API integration
-4. Refactor analyze flow into single `AnalyzePage.jsx`
-5. Create `AboutPage.jsx` with app information
-6. Update `App.jsx` with new routing structure
+1. Implement `/favorites` page logic.
+2. Add pagination to ShopPage if product list grows large.
+3. Enhance "AboutPage" with more visual guides.

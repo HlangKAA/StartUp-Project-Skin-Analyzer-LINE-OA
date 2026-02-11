@@ -7,9 +7,9 @@
 The backend is a **Python FastAPI** application that provides:
 
 - **Skin type classification** using a ResNet50 deep learning model
-- **LINE Bot integration** for webhook handling and messaging
+- **LINE Bot integration** for webhook handling and messaging (via `line_handlers.py`)
 - **AI chatbot** powered by Google Gemini for skincare advice
-- **Product recommendations** based on skin analysis results
+- **Product recommendations** based on skin analysis results (from `products` table)
 
 ---
 
@@ -40,8 +40,10 @@ backend/
     ├── database.py       # Database connection setup
     ├── models.py         # SQLAlchemy ORM models
     ├── skin_classifier.py # ML skin type classifier
+    ├── line_handlers.py  # LINE webhook & message handling logic
     ├── ai_chat.py        # Gemini AI chatbot
-    └── recommender.py    # Product recommendation engine
+    ├── recommender.py    # Product recommendation engine
+    └── seed_products.py  # Script to seed product data from CSV
 ```
 
 ---
@@ -52,40 +54,34 @@ backend/
 
 - FastAPI application with CORS middleware
 - LINE webhook handler (`/callback`)
-- REST API endpoints for frontend integration
-- Routes image messages through the classifier
+- REST API endpoints for frontend integration (`/api/products`, `/api/history`)
+- Serves static files for images if needed.
 
-### `database.py` - Database Configuration
+### `line_handlers.py` - LINE Logic
 
-- SQLAlchemy engine setup
-- Supports MySQL (production) and SQLite (fallback)
-- Session management with `get_db()` dependency
+- **Webhook Handler**: Processes `MessageEvent` (Text, Image) and `PostbackEvent`.
+- **Flex Messages**: Builds and sends the "Pink Theme" analysis result message.
+- **Chat Logic**: Manages AI chat sessions and timeouts.
 
 ### `models.py` - ORM Models
 
-| Model              | Fields                                                                            | Purpose                 |
-| ------------------ | --------------------------------------------------------------------------------- | ----------------------- |
-| **User**           | `id`, `line_user_id`, `created_at`                                                | Stores LINE users       |
-| **AnalysisResult** | `id`, `user_id`, `skin_type`, `confidence_score`, `recommendations`, `created_at` | Stores analysis history |
+| Model              | Fields                                                                 | Purpose                 |
+| ------------------ | ---------------------------------------------------------------------- | ----------------------- |
+| **User**           | `id`, `line_user_id`, `display_name`, `picture_url`, `gender`, `birth_date` | Stores LINE users       |
+| **Product**        | `id`, `name`, `brand`, `price`, `target_skin_type`, `properties` (JSON), `shopee_url` | Stores skincare products |
+| **AnalysisResult** | `id`, `user_id`, `skin_type`, `confidence_score`, `recommendations`, `image_path` | Stores analysis history |
 
 ### `skin_classifier.py` - ML Classifier
 
 - **Architecture**: ResNet50 with custom 3-class output layer
 - **Classes**: Dry, Normal, Oily
 - **Input**: 224×224 RGB images (ImageNet normalization)
-- **Output**: `{ skin_type: str, confidence: float }`
 
-### `ai_chat.py` - Gemini Chatbot
+### `seed_products.py` - Data Seeding
 
-- Persona: "Lumina" - Thai skincare expert
-- Uses `gemini-flash-latest` model
-- Handles text messages via LINE webhook
-- Scope limited to skincare topics only
-
-### `recommender.py` - Product Recommendations
-
-- Rule-based product matching by skin type
-- Returns product objects with: `id`, `name`, `brand`, `price`, `image_url`, `description`
+- Reads from `src/data/products.csv`
+- Populates the `products` table
+- Run with: `python -m src.seed_products`
 
 ---
 
@@ -97,6 +93,8 @@ backend/
 | `POST` | `/callback`                   | LINE webhook receiver               |
 | `POST` | `/api/analyze`                | Analyze skin image (multipart form) |
 | `GET`  | `/api/history/{line_user_id}` | Get user's analysis history         |
+| `GET`  | `/api/products`               | Get all products (with optional filtering) |
+| `GET`  | `/api/products/{id}`          | Get product details                 |
 
 ### POST `/api/analyze`
 
@@ -151,7 +149,6 @@ pip install -r requirements.txt
 cd backend
 uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 ```
-
 ---
 
 ## ML Model Details
