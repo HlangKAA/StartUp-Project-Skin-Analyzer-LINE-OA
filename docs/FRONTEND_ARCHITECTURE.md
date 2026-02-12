@@ -55,6 +55,8 @@ frontend/src/
 │   ├── ShopPage.jsx          # Product catalog with AI Match
 │   ├── ProductDetailPage.jsx # Product details
 │   ├── ProfilePage.jsx       # User history/profile
+│   ├── HistoryPage.jsx       # Detailed analysis history
+│   ├── LoadingPage.jsx       # Global loading state
 │   └── AboutPage.jsx         # App info
 ├── services/
 │   └── api.js                # Axios API client
@@ -76,6 +78,8 @@ frontend/src/
 | `/shop`         | **ShopPage**          | Browse products, filter by category/skin type       |
 | `/product/:id`  | **ProductDetailPage** | Detailed product info, buy links (Shopee/Lazada)    |
 | `/profile`      | **ProfilePage**       | User info and past analysis history                 |
+| `/history`      | **HistoryPage**       | View full list of past analysis results             |
+| `/loading`      | **LoadingPage**       | Global loading/transition state                     |
 | `/about`        | **AboutPage**         | App info, how it works                              |
 | `/favorites`    | *(Planned)*           | User's favorite products                            |
 
@@ -135,8 +139,8 @@ frontend/src/
                            │
                            ▼
 ┌─────────────┐     ┌─────────────┐
-│   Shop      │◀────│   Profile   │
-└─────────────┘     └─────────────┘
+│   Shop      │◀────│   Profile   │────▶│   History   │
+└─────────────┘     └─────────────┘     └─────────────┘
 ```
 
 ---
