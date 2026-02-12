@@ -5,9 +5,6 @@ import {
   CheckCircle2,
   X,
   Sparkles,
-  Heart,
-  Sun,
-  Palette,
 } from "lucide-react";
 import { useLanguage } from "@context/LanguageContext";
 import { useLiff } from "@context/LiffContext";
@@ -27,30 +24,30 @@ const WelcomePage = () => {
     navigate("/camera");
   };
 
-  // Feature cards data
-  const features = [
-    { icon: Sparkles, label: "สกินแคร์", color: "bg-pink-100 text-pink-500" },
-    { icon: Sun, label: "ครีมกันแดด", color: "bg-yellow-100 text-yellow-500" },
-    { icon: Heart, label: "ลิปสติก", color: "bg-red-100 text-red-500" },
-    { icon: Palette, label: "พาเล็ท", color: "bg-purple-100 text-purple-500" },
-  ];
+
 
   return (
     <div className="animate-fade-in">
-      {/* Language Toggle */}
+      {/* Language Toggle - Removed per request */}
+      {/* 
       <button
         onClick={toggleLanguage}
         className="fixed top-4 right-4 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full text-sm font-semibold text-pink-500 shadow-sm border border-pink-100 z-50 hover:bg-white transition"
       >
         {language === "th" ? "🇹🇭 TH" : "🇬🇧 EN"}
-      </button>
+      </button> 
+      */}
 
       {/* Hero Section */}
       <div className="pt-8 pb-6 text-center flex flex-col items-center">
         {/* Logo */}
-        <div className="w-24 h-24 bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl flex items-center justify-center mb-6 mx-auto shadow-lg relative overflow-hidden">
+        <div className="w-24 h-24 bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl flex items-center justify-center mb-6 mx-auto shadow-lg relative overflow-hidden p-4">
           <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
-          <Sparkles size={40} className="text-white relative z-10" />
+             <img
+              src="/images/logo/Lumina.png"
+              alt="Lumina Logo"
+              className="w-full h-full object-contain drop-shadow-md relative z-10"
+            />
         </div>
 
         <h1 className="text-3xl font-bold mb-2 text-gray-800">Lumina Check</h1>
@@ -73,27 +70,7 @@ const WelcomePage = () => {
         </button>
       </div>
 
-      {/* Feature Cards Grid */}
-      <div className="mb-6">
-        <h2 className="text-lg font-bold text-gray-800 mb-4">หมวดหมู่</h2>
-        <div className="grid grid-cols-4 gap-3">
-          {features.map((feature, index) => (
-            <button
-              key={index}
-              className="flex flex-col items-center gap-2 p-3 bg-white/80 backdrop-blur-sm rounded-2xl border border-pink-50 shadow-sm hover:shadow-md hover:scale-105 transition-all"
-            >
-              <div
-                className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center`}
-              >
-                <feature.icon size={24} />
-              </div>
-              <span className="text-xs font-medium text-gray-700">
-                {feature.label}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
+
 
       {/* Info Card */}
       <div className="mb-6">

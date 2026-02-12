@@ -154,9 +154,10 @@ const ResultPage = () => {
             }}
           />
 
-          <div className="pt-8 pb-6 px-6">
+            <div className="pt-8 pb-6 px-6">
             <p className="text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em] mb-4">
-              YOUR SKIN ANALYSIS
+              {/* YOUR SKIN ANALYSIS -> ผลลัพธ์การวิเคราะห์ผิว */}
+              ผลลัพธ์การวิเคราะห์ผิว
             </p>
 
             <div className="flex items-center justify-center gap-6 mb-6">
@@ -164,11 +165,21 @@ const ResultPage = () => {
                 <div className="flex items-center justify-center gap-2">
                   <span className="text-3xl">{skinColor.emoji}</span>
                   <h2 className="text-4xl font-extrabold text-gray-800 tracking-tight">
-                    {skin_type}
+                    {/* Map skin_type to Thai */}
+                    {(() => {
+                        const type = skin_type?.toLowerCase();
+                        if (type === 'oily') return 'ผิวมัน';
+                        if (type === 'dry') return 'ผิวแห้ง';
+                        if (type === 'normal') return 'ผิวปกติ';
+                        if (type === 'combination') return 'ผิวผสม';
+                        if (type === 'sensitive') return 'ผิวแพ้ง่าย';
+                        return skin_type;
+                    })()}
                   </h2>
                 </div>
                 <p className="text-sm text-gray-500 mt-1 font-medium">
-                  {t('excellent')}
+                  {/* Excellent -> สภาพผิวดีเยี่ยม (Example mapping or generic msg) */}
+                  {t('excellent') || "สภาพผิวโดยรวมดูดีมาก"}
                 </p>
               </div>
             </div>
@@ -207,55 +218,25 @@ const ResultPage = () => {
               </div>
               <div className="text-left">
                 <h4 className="font-bold text-gray-800 text-sm">
-                  {t('confidence')}
+                  {/* Confidence -> ความแม่นยำ AI */}
+                  ความแม่นยำ AI
                 </h4>
                 <p className="text-xs text-gray-500 leading-tight mt-0.5" style={{ fontSize: '0.65rem' }}>
-                  Accuracy of analysis based on provided image
+                  {/* Accuracy of analysis... -> ความน่าเชื่อถือของผลวิเคราะห์ */}
+                  ความน่าเชื่อถือของผลวิเคราะห์จากรูปภาพ
                 </p>
               </div>
             </div>
           </div>
-        </div>
       </div>
-
-      {/* Content Below Hero */}
+      </div>
       <div className="max-w-full mx-auto flex flex-col relative bg-transparent sm:max-w-md mt-6 px-6">
-        {/* 3 Grid Items */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="bg-white p-3 rounded-2xl shadow-sm border border-pink-100 text-center flex flex-col items-center justify-center aspect-square">
-            <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mb-2">
-              💧
-            </div>
-            <p className="text-[10px] text-gray-400 font-bold uppercase">
-              {t('hydration')}
-            </p>
-            <p className="font-bold text-gray-800 text-sm">{t('good')}</p>
-          </div>
-          <div className="bg-white p-3 rounded-2xl shadow-sm border border-pink-100 text-center flex flex-col items-center justify-center aspect-square">
-            <div className="w-8 h-8 rounded-full bg-yellow-50 text-yellow-600 flex items-center justify-center mb-2">
-              ✨
-            </div>
-            <p className="text-[10px] text-gray-400 font-bold uppercase">
-              {t('pores')}
-            </p>
-            <p className="font-bold text-gray-800 text-sm">{t('visible')}</p>
-          </div>
-          <div className="bg-white p-3 rounded-2xl shadow-sm border border-pink-100 text-center flex flex-col items-center justify-center aspect-square">
-            <div className="w-8 h-8 rounded-full bg-green-50 text-green-500 flex items-center justify-center mb-2">
-              🌿
-            </div>
-            <p className="text-[10px] text-gray-400 font-bold uppercase">
-              {t('texture')}
-            </p>
-            <p className="font-bold text-gray-800 text-sm">{t('smooth')}</p>
-          </div>
-        </div>
-
+        
         <div className="flex items-center justify-between mb-4 px-1">
-          <h3 className="font-bold text-lg text-gray-800">{t('routine')}</h3>
-          <button className="text-[#FF8FAB] text-sm font-semibold hover:text-[#FB6F92] transition">
-            {t('view_details')}
-          </button>
+          <h3 className="font-bold text-lg text-gray-800">แนะนำสกินแคร์ที่เหมาะกับคุณ</h3>
+          {/* <button className="text-[#FF8FAB] text-sm font-semibold hover:text-[#FB6F92] transition">
+            ดูทั้งหมด
+          </button> */}
         </div>
 
         {/* Recommendations */}
@@ -265,16 +246,16 @@ const ResultPage = () => {
         <div className="mt-8 gap-3 flex flex-col pb-8">
           <button
             onClick={handleSendToChat}
-            className="bg-linear-to-r from-[#FF8FAB] to-[#FB6F92] text-white px-7 py-3.5 rounded-full font-semibold text-lg shadow-lg hover:scale-105 active:scale-95 transition-transform w-full flex items-center justify-center gap-2 group border border-white/20"
+            className="bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white px-7 py-3.5 rounded-full font-semibold text-lg shadow-lg hover:scale-105 active:scale-95 transition-transform w-full flex items-center justify-center gap-2 group border border-white/20"
           >
-            <span>{t('share')}</span>
+            <span>ส่งผลลัพธ์เข้าไลน์</span>
             <ArrowRight
               size={20}
               className="group-hover:translate-x-1 transition-transform"
             />
           </button>
           <p className="text-xs text-center text-gray-400 mt-2 font-light">
-            *Results are AI-generated and for reference only.
+            *ผลลัพธ์จากการวิเคราะห์ด้วย AI อาจมีความคลาดเคลื่อน
           </p>
         </div>
       </div>

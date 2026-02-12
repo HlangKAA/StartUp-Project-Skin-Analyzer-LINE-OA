@@ -1,44 +1,56 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Camera, User, ChevronLeft, ShoppingBag, Heart } from "lucide-react";
+import {
+  Camera,
+  User,
+  ChevronLeft,
+  ShoppingBag,
+  Info,
+} from "lucide-react";
 
 // Page titles for header
 const pageTitles = {
-  "/": "Skin Check",
+  "/welcome": "Lumina Check",
+  "/": "Loading...", // Placeholder
   "/camera": "ถ่ายรูป",
   "/analyzing": "กำลังวิเคราะห์...",
   "/result": "ผลวิเคราะห์",
   "/profile": "โปรไฟล์",
   "/about": "เกี่ยวกับ",
   "/shop": "Lumina Shop",
-  "/favorites": "สิ่งที่ชอบ",
+  "/history": "ประวัติการวิเคราะห์",
 };
 
 // Navigation items
 const navItems = [
   { path: "/shop", icon: ShoppingBag, label: "สินค้า" },
-  { path: "/camera", icon: Camera, label: "สแกนผิว" },
-  { path: "/favorites", icon: Heart, label: "สิ่งที่ชอบ" },
+  { path: "/welcome", icon: Camera, label: "สแกนผิว" },
+  // { path: "/favorites", icon: Heart, label: "สิ่งที่ชอบ" }, // Removed per request
   { path: "/profile", icon: User, label: "โปรไฟล์" },
+  { path: "/about", icon: Info, label: "เกี่ยวกับแอพ" }, // Added per request
 ];
 
 function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Hide nav on camera, analyzing and result pages (fullscreen experiences)
+  // Hide nav on Loading, camera, analyzing and result pages (fullscreen experiences)
+  // Also hide on product detail pages
   if (
-    ["/camera", "/analyzing", "/result"].includes(location.pathname) ||
+    ["/", "/camera", "/analyzing", "/result"].includes(location.pathname) ||
     location.pathname.startsWith("/product")
   ) {
     return null;
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-pink-100 safe-area-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-pink-100 safe-area-bottom z-50">
       <div className="flex justify-around items-center h-16 max-w-md mx-auto">
         {navItems.map(({ path, icon: Icon, label }) => {
+          // Active state check: simplified for direct matches
+          // Special case: /welcome (Scan button) is active for /welcome
           const isActive = location.pathname === path;
+
           return (
             <button
               key={path}
@@ -64,8 +76,17 @@ function Header({ showBack = false, title }) {
   const navigate = useNavigate();
   const displayTitle = title || pageTitles[location.pathname] || "Lumina Check";
 
-  // Hide header on home page
-  if (location.pathname === "/" && !showBack) {
+  // Hide header conditions:
+  // 1. Loading page (/)
+  // 2. Shop page (/shop) - because ShopPage has its own header
+  // 3. Welcome page (/welcome) - it has its own prominent hero/header section
+  if (
+    location.pathname === "/" ||
+    location.pathname === "/shop" ||
+    location.pathname === "/history" ||
+    (location.pathname === "/welcome" && !showBack) ||
+    location.pathname.startsWith("/product")
+  ) {
     return null;
   }
 
@@ -91,7 +112,8 @@ function Header({ showBack = false, title }) {
 
 export default function Layout({ children, showBack = false, title }) {
   const location = useLocation();
-  const hasBottomNav = !["/camera", "/analyzing", "/result"].includes(
+  // Check if current page should have bottom nav
+  const hasBottomNav = !["/", "/camera", "/analyzing", "/result"].includes(
     location.pathname,
   );
 

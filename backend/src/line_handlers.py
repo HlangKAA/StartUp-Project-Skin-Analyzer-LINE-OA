@@ -130,6 +130,120 @@ def build_analysis_flex_message(skin_type: str, confidence: float, products: lis
     
     return FlexSendMessage(alt_text=f"ผลวิเคราะห์: {skin_type_th}", contents=flex_contents)
 
+def build_routine_flex_message(skin_type: str = "normal"):
+    """Build a Flex Message for Skincare Routine tailored to skin type"""
+    
+    skin_type = skin_type.lower()
+    
+    # Define steps based on skin type
+    steps = []
+    
+    # 1. Cleansing
+    if "oily" in skin_type:
+        steps.append(_build_routine_step("1. Cleansing (ทำความสะอาด)", "ใช้เจลล้างหน้าหรือโฟมคุมความมัน ล้างเช้า-เย็น"))
+    elif "dry" in skin_type:
+        steps.append(_build_routine_step("1. Cleansing (ทำความสะอาด)", "ใช้คลีนซิ่งมิลค์หรือครีมสูตรอ่อนโยน ไม่ทำให้ผิวแห้งตึง"))
+    else:
+        steps.append(_build_routine_step("1. Cleansing (ทำความสะอาด)", "ใช้โฟมล้างหน้าสูตรอ่อนโยน เพื่อคงความสมดุลผิว"))
+        
+    # 2. Toning
+    if "oily" in skin_type:
+        steps.append(_build_routine_step("2. Toning (เตรียมผิว)", "ใช้โทนเนอร์ที่มี BHA/Salicylic Acid ช่วยลดสิวอุดตัน"))
+    elif "dry" in skin_type:
+        steps.append(_build_routine_step("2. Toning (เตรียมผิว)", "ใช้โทนเนอร์สูตร Hydrating เติมน้ำให้ผิว"))
+    else:
+        steps.append(_build_routine_step("2. Toning (เตรียมผิว)", "ใช้โทนเนอร์สูตร Alcohol-free ปรับสภาพผิว"))
+
+    # 3. Treatment
+    if "oily" in skin_type:
+        steps.append(_build_routine_step("3. Treatment (บำรุงล้ำลึก)", "ใช้เซรั่ม Niacinamide ลดความมันและรอยสิว"))
+    elif "dry" in skin_type:
+        steps.append(_build_routine_step("3. Treatment (บำรุงล้ำลึก)", "ใช้เซรั่ม Hyaluronic Acid หรือ Ceramide เสริมชั้นผิว"))
+    else:
+        steps.append(_build_routine_step("3. Treatment (บำรุงล้ำลึก)", "ใช้เซรั่ม Vitamin C เพื่อผิวกระจ่างใส"))
+        
+    # 4. Moisturizing
+    if "oily" in skin_type:
+        steps.append(_build_routine_step("4. Moisturizing (เติมความชุ่มชื้น)", "เลือกมอยส์เจอไรเซอร์เนื้อเจล (Gel) บางเบา ไม่อุดตัน"))
+    elif "dry" in skin_type:
+        steps.append(_build_routine_step("4. Moisturizing (เติมความชุ่มชื้น)", "เลือกครีมบำรุงเนื้อเข้มข้น (Cream) ล็อคความชุ่มชื้นยาวนาน"))
+    else:
+        steps.append(_build_routine_step("4. Moisturizing (เติมความชุ่มชื้น)", "เลือกโลชั่นหรืออิมัลชั่น (Lotion) เนื้อสัมผัสปานกลาง"))
+
+    # 5. Sun Protection (Same for all but texture varies, kept generic for now)
+    steps.append(_build_routine_step("5. Sun Protection (กันแดด)", "ทากันแดด SPF30+ PA+++ ขึ้นไปทุกเช้า ห้ามขาด!"))
+
+    # Translate skin type to Thai
+    skin_type_th = "ผิวธรรมดา"
+    if "dry" in skin_type:
+        skin_type_th = "ผิวแห้ง"
+    elif "oily" in skin_type:
+        skin_type_th = "ผิวมัน"
+    elif "combination" in skin_type:
+        skin_type_th = "ผิวผสม"
+
+    return FlexSendMessage(
+        alt_text="คำแนะนำรูทีนดูแลผิว",
+        contents={
+            "type": "bubble",
+            "size": "giga",
+            "body": {
+                "type": "box",
+                "layout": "vertical",
+                "backgroundColor": "#FFF0F5",
+                "contents": [
+                    {
+                        "type": "text",
+                        "text": f"✨ ขั้นตอนดูแลผิวสำหรับ{skin_type_th} ✨",
+                        "weight": "bold",
+                        "size": "xl",
+                        "color": "#E91E63",
+                        "align": "center",
+                        "margin": "md"
+                    },
+                    {
+                        "type": "text",
+                        "text": "ขั้นตอนการดูแลผิวที่ออกแบบมาเพื่อคุณ",
+                        "size": "sm",
+                        "color": "#888888",
+                        "align": "center"
+                    },
+                    {
+                         "type": "separator",
+                         "margin": "lg",
+                         "color": "#E91E63"
+                    },
+                    # Add generated steps
+                    *steps
+                ]
+            }
+        }
+    )
+
+def _build_routine_step(title, desc):
+    return {
+        "type": "box",
+        "layout": "vertical",
+        "margin": "lg",
+        "contents": [
+            {
+                "type": "text",
+                "text": title,
+                "weight": "bold",
+                "size": "sm",
+                "color": "#333333"
+            },
+            {
+                "type": "text",
+                "text": desc,
+                "size": "xs",
+                "color": "#666666",
+                "wrap": True,
+                "margin": "xs"
+            }
+        ]
+    }
+
 
 def send_flex_to_user(line_user_id: str, skin_type: str, confidence: float, result_id: int):
     """
@@ -143,6 +257,9 @@ def send_flex_to_user(line_user_id: str, skin_type: str, confidence: float, resu
         return True
     except Exception as e:
         print(f"Error sending flex message: {e}")
+        # Print detailed traceback for debugging
+        import traceback
+        traceback.print_exc()
         return False
     finally:
         db.close()
@@ -171,6 +288,37 @@ def handle_text_message(event):
     user_message = event.message.text
     line_user_id = event.source.user_id
     
+    # Check for Routine Command
+    if user_message.strip() == "/LuminaRoutine":
+        # 1. Get user's latest skin type from DB
+        db = SessionLocal()
+        try:
+            # Join User and AnalysisResult to find latest result
+            from src.models import User, AnalysisResult
+            
+            user = db.query(User).filter(User.line_user_id == line_user_id).first()
+            skin_type = "normal" # Default
+            
+            if user:
+                latest_result = db.query(AnalysisResult).filter(AnalysisResult.user_id == user.id).order_by(AnalysisResult.created_at.desc()).first()
+                if latest_result:
+                    skin_type = latest_result.skin_type
+            
+            routine_flex = build_routine_flex_message(skin_type)
+            line_bot_api.reply_message(
+                event.reply_token,
+                routine_flex
+            )
+        except Exception as e:
+            print(f"Error fetching routine: {e}")
+            line_bot_api.reply_message(
+                event.reply_token,
+                TextSendMessage(text="ขออภัยค่ะ เกิดข้อผิดพลาดในการดึงข้อมูลรูทีน")
+            )
+        finally:
+            db.close()
+        return
+
     # Check for trigger message from Rich Menu
     if user_message == TRIGGER_MESSAGE:
         chat_sessions[line_user_id] = {

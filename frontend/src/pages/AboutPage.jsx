@@ -6,8 +6,13 @@ const AboutPage = () => {
     <div className="px-4 py-6 animate-fade-in">
       {/* App Logo & Title */}
       <div className="text-center mb-8">
-        <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl flex items-center justify-center shadow-lg">
-          <Sparkles size={36} className="text-white" />
+        <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl flex items-center justify-center shadow-lg relative overflow-hidden p-3">
+          <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
+           <img
+            src="/images/logo/Lumina.png"
+            alt="Lumina Logo"
+            className="w-full h-full object-contain drop-shadow-md relative z-10"
+          />
         </div>
         <h1 className="text-2xl font-bold text-gray-800 mb-1">Lumina Check</h1>
         <p className="text-gray-500 text-sm">เวอร์ชัน 1.0.0</p>

@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, History, Camera, Settings, Edit2, Save, X, Calendar, Smile } from "lucide-react";
+import { User, History, Camera, Settings, Edit2, Save, X, Calendar, Smile, ChevronRight } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
-import { useLanguage } from "@context/LanguageContext";
-import { getUserProfile, updateUserProfile } from "@services/api";
+// import { useLanguage } from "@context/LanguageContext"; // Removed unused import
+import { getUserProfile, updateUserProfile, getUserHistory } from "@services/api";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
   const { lineProfile, isLoggedIn, isLiffReady } = useLiff();
-  const { t } = useLanguage();
+  // const { t } = useLanguage(); // Removed unused import
 
   const [dbProfile, setDbProfile] = useState(null);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -18,6 +18,7 @@ const ProfilePage = () => {
     birth_date: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [historyStats, setHistoryStats] = useState({ count: 0, latest: "-" });
 
   // Fetch user profile from backend when LIFF is ready
   useEffect(() => {
@@ -25,21 +26,30 @@ const ProfilePage = () => {
       if (isLiffReady && lineProfile?.userId) {
         setIsLoading(true);
         try {
-          const data = await getUserProfile(lineProfile.userId);
-          if (data) {
-            setDbProfile(data);
-            
-            // Logic: Use DB display_name if available, otherwise LIFF display_name
-            const initialDisplayName = data.display_name || lineProfile.displayName;
-            
+          const [profileData, historyData] = await Promise.all([
+            getUserProfile(lineProfile.userId),
+            getUserHistory(lineProfile.userId)
+          ]);
+
+          if (profileData) {
+            setDbProfile(profileData);
+            const initialDisplayName = profileData.display_name || lineProfile.displayName;
             setFormData({
               display_name: initialDisplayName,
-              gender: data.gender || "",
-              birth_date: data.birth_date || "",
+              gender: profileData.gender || "",
+              birth_date: profileData.birth_date || "",
             });
           }
+
+          if (historyData) {
+             setHistoryStats({
+               count: historyData.length,
+               latest: historyData.length > 0 ? historyData[0].skin_type : "-"
+             });
+          }
+
         } catch (error) {
-          console.error("Failed to fetch profile", error);
+          console.error("Failed to fetch profile/history", error);
         } finally {
           setIsLoading(false);
         }
@@ -58,16 +68,11 @@ const ProfilePage = () => {
     setIsLoading(true);
     try {
       const updatedData = {
-        // Use current formData or fallback to LINE Profile if empty/cleared (though input prevents empty usually)
         display_name: formData.display_name || lineProfile.displayName, 
         gender: formData.gender,
         birth_date: formData.birth_date || null,
-        
-        // Also save current LINE picture URL to DB to persist it
         picture_url: lineProfile.pictureUrl || null
       };
-
-      console.log("Saving profile data:", updatedData); // Debug log
 
       const response = await updateUserProfile(lineProfile.userId, updatedData);
       
@@ -76,7 +81,6 @@ const ProfilePage = () => {
         setIsEditingName(false);
         alert("บันทึกข้อมูลสำเร็จ");
       } else {
-         console.error("Save failed response:", response);
          alert("บันทึกไม่สำเร็จ กรุณาลองใหม่");
       }
     } catch (error) {
@@ -87,11 +91,7 @@ const ProfilePage = () => {
     }
   };
 
-  // Display Logic:
-  // 1. DB Display Name -> 2. LINE Display Name -> 3. "ผู้ใช้งาน"
   const currentDisplayName = dbProfile?.display_name || lineProfile?.displayName || "ผู้ใช้งาน";
-  
-  // 1. DB Picture -> 2. LINE Picture -> 3. Placeholder
   const currentPictureUrl = dbProfile?.picture_url || lineProfile?.pictureUrl;
 
   return (
@@ -112,7 +112,7 @@ const ProfilePage = () => {
           )}
         </div>
 
-        {/* Name Section with Edit Mode */}
+        {/* Name Section */}
         <div className="flex items-center justify-center gap-2 mb-1 min-h-[40px]">
           {isEditingName ? (
             <div className="flex items-center gap-2 bg-white/20 rounded-lg p-1">
@@ -160,11 +160,24 @@ const ProfilePage = () => {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 gap-4 mb-6">
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center shadow-sm border border-pink-100">
-          <div className="text-3xl font-bold text-pink-500 mb-1">0</div>
+          <div className="text-3xl font-bold text-pink-500 mb-1">{historyStats.count}</div>
           <div className="text-sm text-gray-500">การวิเคราะห์</div>
         </div>
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 text-center shadow-sm border border-pink-100">
-          <div className="text-3xl font-bold text-pink-500 mb-1">-</div>
+          <div className="text-3xl font-bold text-pink-500 mb-1 capitalize truncate px-2">
+            {(() => {
+              const type = historyStats.latest?.toLowerCase();
+              const skinTypeMap = {
+                "oily": "ผิวมัน",
+                "dry": "ผิวแห้ง",
+                "normal": "ผิวปกติ",
+                "combination": "ผิวผสม",
+                "sensitive": "ผิวแพ้ง่าย",
+                "-": "-"
+              };
+              return skinTypeMap[type] || historyStats.latest;
+            })()}
+          </div>
           <div className="text-sm text-gray-500">ผิวหน้าล่าสุด</div>
         </div>
       </div>
