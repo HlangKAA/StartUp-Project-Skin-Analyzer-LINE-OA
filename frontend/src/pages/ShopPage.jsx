@@ -262,7 +262,7 @@ const ShopPage = () => {
                   <div className="relative aspect-square bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
                     {product.image_url ? (
                       <img
-                        src={product.image_url}
+                        src={product.image_url?.startsWith("http") ? product.image_url : `${import.meta.env.VITE_API_BASE_URL || ""}${product.image_url}`}
                         alt={product.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         onError={(e) => {

@@ -20,7 +20,7 @@ const ProductCarousel = ({ products }) => {
           >
             <div className="h-32 bg-gray-100 relative">
               <img
-                src={product.image_url}
+                src={product.image_url?.startsWith("http") ? product.image_url : `${import.meta.env.VITE_API_BASE_URL || ""}${product.image_url}`}
                 alt={product.name}
                 className="w-full h-full object-cover"
               />
