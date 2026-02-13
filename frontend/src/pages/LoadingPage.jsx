@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import luminaLogo from "@assets/images/lumina.png";
 
 const LoadingPage = () => {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ const LoadingPage = () => {
         <div className="w-48 h-48 rounded-full border-[3px] border-white flex items-center justify-center shadow-lg bg-white/10 backdrop-blur-sm">
           {/* Logo */}
           <img
-            src="/images/logo/Lumina.png"
+            src={luminaLogo}
             alt="Lumina Logo"
             className="w-24 h-auto object-contain"
           />
