@@ -51,7 +51,7 @@ const ResultPage = () => {
       formData.append("result_id", 0); // Default ID if not saved yet
       
       // Use environment variable for API URL or default to relative path
-      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const apiUrl = import.meta.env.VITE_API_BASE_URL || "";
       await axios.post(`${apiUrl}/api/send-flex-result`, formData, {
         headers: { "Content-Type": "multipart/form-data" }
       });
