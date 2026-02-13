@@ -44,6 +44,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+
+print("------------ BACKEND STARTING - VERSION 2.0 ------------")
+
+@app.get("/debug")
+def debug_files():
+    """List all files in static directory"""
+    files = []
+    for root, dirs, filenames in os.walk("static"):
+        for filename in filenames:
+            files.append(os.path.join(root, filename))
+    return {
+        "status": "ok",
+        "cwd": os.getcwd(),
+        "files": files,
+        "exists_static": os.path.exists("static"),
+        "exists_pic_products": os.path.exists("static/pic_products")
+    }
+
 @app.get("/")
 def root():
     return {"status": "ok", "message": "Skin Analyzer Backend is running"}
@@ -137,25 +156,27 @@ async def analyze_skin(
         print(f"Error in /api/analyze: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+from fastapi import BackgroundTasks
+
 @app.post("/api/send-flex-result")
 async def send_flex_result(
+    background_tasks: BackgroundTasks,
     line_user_id: str = Form(...),
     skin_type: str = Form(...),
     confidence: float = Form(...),
     result_id: int = Form(...)
 ):
     """
-    Send Flex Message with analysis result to user via LINE push message.
+    Send Flex Message with analysis result to user via LINE push message (Background Task).
     """
     try:
-        success = send_flex_to_user(line_user_id, skin_type, confidence, result_id)
-        if success:
-            return {"success": True, "message": "Flex message sent successfully"}
-        else:
-            raise HTTPException(status_code=500, detail="Failed to send flex message")
+        # Offload sending to background task for instant response
+        background_tasks.add_task(send_flex_to_user, line_user_id, skin_type, confidence, result_id)
+        return {"success": True, "message": "Flex message queued"}
     
     except Exception as e:
-        print(f"Error sending flex message: {e}")
+        print(f"Error queueing flex message: {e}")
+        # Even if queueing fails, we might want to return 500
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/history/{line_user_id}")

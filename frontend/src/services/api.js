@@ -103,10 +103,15 @@ export const updateUserProfile = async (lineUserId, profileData) => {
   }
 };
 
+// Simple in-memory cache
+let productsCache = null;
+
 export const getAllProducts = async () => {
+  if (productsCache) return productsCache;
   try {
     const response = await axios.get(`${API_BASE_URL}/api/products`);
-    return response.data.products;
+    productsCache = response.data.products;
+    return productsCache;
   } catch (error) {
     console.error("Fetch products failed", error);
     return [];
