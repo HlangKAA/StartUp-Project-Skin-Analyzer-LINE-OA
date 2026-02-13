@@ -1,5 +1,6 @@
 import React from "react";
 import { Info, Sparkles, Shield, MessageCircle } from "lucide-react";
+import luminaLogo from "@assets/images/lumina.png";
 
 const AboutPage = () => {
   return (
@@ -9,7 +10,7 @@ const AboutPage = () => {
         <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl flex items-center justify-center shadow-lg relative overflow-hidden p-3">
           <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
            <img
-            src="/images/logo/Lumina.png"
+            src={luminaLogo}
             alt="Lumina Logo"
             className="w-full h-full object-contain drop-shadow-md relative z-10"
           />

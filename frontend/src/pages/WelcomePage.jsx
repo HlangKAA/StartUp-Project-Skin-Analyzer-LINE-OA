@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@context/LanguageContext";
 import { useLiff } from "@context/LiffContext";
+import luminaLogo from "@assets/images/lumina.png";
 
 const WelcomePage = () => {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ const WelcomePage = () => {
         <div className="w-24 h-24 bg-gradient-to-br from-pink-400 to-pink-500 rounded-3xl flex items-center justify-center mb-6 mx-auto shadow-lg relative overflow-hidden p-4">
           <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
              <img
-              src="/images/logo/Lumina.png"
+              src={luminaLogo}
               alt="Lumina Logo"
               className="w-full h-full object-contain drop-shadow-md relative z-10"
             />
