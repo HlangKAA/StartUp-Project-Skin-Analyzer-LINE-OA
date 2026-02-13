@@ -22,16 +22,21 @@ def seed_products():
         db.query(Product).delete()
         db.commit()
     
-    # Alter table to support longer URLs (Text type)
+    # Alter table to support longer URLs (Text type) - works on both PostgreSQL and MySQL
     try:
         from sqlalchemy import text
         print("Altering table to support long URLs...")
-        # Check if using MySQL or PostgreSQL/SQLite and adjust syntax if necessary. 
-        # Assuming MySQL based on previous context, but 'Text' is standard.
-        # MySQL syntax: ALTER TABLE products MODIFY shopee_url TEXT;
-        db.execute(text("ALTER TABLE products MODIFY shopee_url TEXT;"))
-        db.execute(text("ALTER TABLE products MODIFY lazada_url TEXT;"))
-        db.commit()
+        # Try PostgreSQL syntax first
+        try:
+            db.execute(text("ALTER TABLE products ALTER COLUMN shopee_url TYPE TEXT;"))
+            db.execute(text("ALTER TABLE products ALTER COLUMN lazada_url TYPE TEXT;"))
+            db.commit()
+        except Exception:
+            db.rollback()
+            # Fallback to MySQL syntax
+            db.execute(text("ALTER TABLE products MODIFY shopee_url TEXT;"))
+            db.execute(text("ALTER TABLE products MODIFY lazada_url TEXT;"))
+            db.commit()
     except Exception as e:
         print(f"Warning: Could not alter table (might already be updated or diff DB): {e}")
         db.rollback()

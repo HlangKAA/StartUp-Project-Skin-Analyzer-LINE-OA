@@ -1,9 +1,12 @@
 import axios from "axios";
 
+// Add header to bypass ngrok browser warning
+axios.defaults.headers.common["ngrok-skip-browser-warning"] = "true";
+
 // In production, this should be the ngrok URL or your actual domain
 // For local dev with proxy, we can use relative path or full path
 // For local dev with proxy (and ngrok), we use relative path so requests go to the same origin
-const API_BASE_URL = "";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 export const analyzeSkin = async (imageFile, lineUserId) => {
   const formData = new FormData();
