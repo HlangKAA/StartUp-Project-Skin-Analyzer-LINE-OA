@@ -9,7 +9,7 @@ numpy
 python-multipart
 
 mediapipe
-opencv-python
+opencv-python-headless
 
 sqlalchemy
 psycopg2-binary
