@@ -60,7 +60,7 @@ const ResultPage = () => {
       await Swal.fire({
         icon: 'success',
         title: 'ส่งผลวิเคราะห์เรียบร้อย',
-        text: 'ผลการวิเคราะห์ถูกส่งไปยังแชทไลน์ของคุณแล้วค่ะ',
+        html: 'ผลการวิเคราะห์<br>ถูกส่งไปยังแชทไลน์ของคุณแล้วค่ะ',
         confirmButtonColor: '#FF8FAB',
         timer: 2000
       });

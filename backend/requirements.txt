@@ -8,6 +8,8 @@ pillow
 numpy
 python-multipart
 
+mediapipe
+opencv-python
 
 sqlalchemy
 psycopg2-binary

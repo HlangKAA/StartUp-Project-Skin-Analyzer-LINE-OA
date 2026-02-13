@@ -16,6 +16,7 @@ from typing import Optional
 
 # Local imports
 from src.skin_classifier import classifier
+from src.face_detector import check_face
 from src.database import engine, get_db, Base, SessionLocal
 from src.models import User, AnalysisResult, Product
 from src import recommender
@@ -88,7 +89,14 @@ async def analyze_skin(
         # 1. Read image bytes
         image_bytes = await file.read()
         
-        # 2. Predict Skin Type
+        # 2. Check for face using OpenCV
+        face_result = check_face(image_bytes)
+        if face_result == "no_face":
+            raise HTTPException(status_code=400, detail="no_face_detected")
+        elif face_result == "multiple_faces":
+            raise HTTPException(status_code=400, detail="multiple_faces_detected")
+        
+        # 3. Predict Skin Type
         prediction = classifier.predict(image_bytes)
         skin_type = prediction['skin_type']
         confidence_score = prediction['confidence']

@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import { useLiff } from "@context/LiffContext";
 import { useSkinAnalysis } from "@features/skin-analysis/context/SkinAnalysisContext";
 import CameraCapture from "@/components/CameraCapture";
@@ -13,13 +14,25 @@ const CameraPage = () => {
     handleCapture(file);
     navigate("/analyzing");
 
+    // Minimum delay so AnalyzingPage shows ~35-45% progress before any error
+    const minimumDelay = new Promise((resolve) => setTimeout(resolve, 3000));
+
     try {
       const userId = lineProfile ? lineProfile.userId : "anonymous";
       await performAnalysis(file, userId);
       navigate("/result");
     } catch {
-      alert("Analysis failed. Please try again.");
+      // Wait for minimum delay before showing error (so progress reaches ~35-45%)
+      await minimumDelay;
+
       navigate("/camera");
+      Swal.fire({
+        icon: "error",
+        title: "เกิดข้อผิดพลาด!",
+        html: "กรุณาถ่ายรูปใบหน้าตรงชัดๆ<br>แล้วลองใหม่อีกครั้งนะคะ 📸",
+        confirmButtonText: "ลองใหม่",
+        confirmButtonColor: "#F48FB1",
+      });
     }
   };
 

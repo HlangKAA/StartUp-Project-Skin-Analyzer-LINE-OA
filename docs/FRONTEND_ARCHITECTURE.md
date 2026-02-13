@@ -150,7 +150,7 @@ frontend/src/
 | Variable       | Description              |
 | -------------- | ------------------------ |
 | `VITE_LIFF_ID` | LINE LIFF application ID |
-| `VITE_API_URL` | Backend API base URL     |
+| `VITE_API_URL` | Backend API base URL (`VITE_API_BASE_URL` in code) |
 
 ---
 

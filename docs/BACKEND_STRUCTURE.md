@@ -15,14 +15,15 @@ The backend is a **Python FastAPI** application that provides:
 
 ## Technology Stack
 
-| Category         | Technology                    |
-| ---------------- | ----------------------------- |
-| Framework        | FastAPI + Uvicorn             |
-| Database         | SQLAlchemy ORM (MySQL/SQLite) |
-| ML Framework     | PyTorch + TorchVision         |
-| LINE Integration | line-bot-sdk                  |
-| AI Chat          | google-generativeai (Gemini)  |
-| Image Processing | Pillow                        |
+| Category         | Technology                              |
+| ---------------- | --------------------------------------- |
+| Framework        | FastAPI + Uvicorn                       |
+| Database         | SQLAlchemy ORM (MySQL/PostgreSQL/SQLite) |
+| ML Framework     | PyTorch + TorchVision                   |
+| Face Detection   | OpenCV (Haar Cascade)                   |
+| LINE Integration | line-bot-sdk                            |
+| AI Chat          | google-generativeai (Gemini)            |
+| Image Processing | Pillow, OpenCV                          |
 
 ---
 
@@ -37,9 +38,10 @@ backend/
 │   └── label_maps.pkl        # Class label mappings
 └── src/
     ├── main.py           # FastAPI app & endpoints
-    ├── database.py       # Database connection setup
+    ├── database.py       # Database connection setup (MySQL/PostgreSQL/SQLite)
     ├── models.py         # SQLAlchemy ORM models
     ├── skin_classifier.py # ML skin type classifier
+    ├── face_detector.py  # Face detection pre-check (OpenCV Haar Cascade)
     ├── line_handlers.py  # LINE webhook & message handling logic
     ├── ai_chat.py        # Gemini AI chatbot
     ├── recommender.py    # Product recommendation engine
@@ -55,7 +57,7 @@ backend/
 - FastAPI application with CORS middleware
 - LINE webhook handler (`/callback`)
 - REST API endpoints for frontend integration (`/api/products`, `/api/history`)
-- Serves static files for images if needed.
+- `/api/analyze`: Face detection → Skin analysis → Product recommendations
 
 ### `line_handlers.py` - LINE Logic
 
@@ -77,10 +79,18 @@ backend/
 - **Classes**: Dry, Normal, Oily
 - **Input**: 224×224 RGB images (ImageNet normalization)
 
+### `face_detector.py` - Face Detection
+
+- **Method**: OpenCV Haar Cascade (`haarcascade_frontalface_default.xml`)
+- **Singleton**: Model loads once at startup for fast inference
+- **Returns**: `'ok'` (1 face), `'no_face'` (0 faces), `'multiple_faces'` (2+ faces)
+- Pre-check before ResNet50 analysis to ensure valid face input
+
 ### `seed_products.py` - Data Seeding
 
 - Reads from `src/data/products.csv`
 - Populates the `products` table
+- Compatible with both PostgreSQL and MySQL
 - Run with: `python -m src.seed_products`
 
 ---
@@ -105,7 +115,7 @@ file: <image file>
 line_user_id: <string>
 ```
 
-**Response:**
+**Response (success):**
 
 ```json
 {
@@ -116,6 +126,13 @@ line_user_id: <string>
   "result_id": 1
 }
 ```
+
+**Error Responses (HTTP 400):**
+
+| Detail                     | Meaning              |
+| -------------------------- | -------------------- |
+| `no_face_detected`         | No face found        |
+| `multiple_faces_detected`  | More than 1 face     |
 
 ---
 
@@ -134,7 +151,10 @@ line_user_id: <string>
 CHANNEL_SECRET=your_channel_secret
 CHANNEL_ACCESS_TOKEN=your_access_token
 GEMINI_API_KEY=your_gemini_key
+# MySQL
 DATABASE_URL=mysql+mysqlconnector://user:pass@host:3306/dbname
+# PostgreSQL (Supabase)
+# DATABASE_URL=postgresql://user:pass@host:5432/postgres
 ```
 
 ---

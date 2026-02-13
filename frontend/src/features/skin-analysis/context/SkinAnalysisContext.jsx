@@ -32,6 +32,10 @@ export const SkinAnalysisProvider = ({ children }) => {
       return result;
     } catch (err) {
       console.error("Analysis Failed", err);
+      // Attach backend error detail for the caller to inspect
+      if (err.response && err.response.data && err.response.data.detail) {
+        err.errorDetail = err.response.data.detail;
+      }
       setAnalysisError(err);
       setIsAnalyzing(false);
       throw err;

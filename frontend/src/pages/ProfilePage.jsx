@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import { User, History, Camera, Settings, Edit2, Save, X, Calendar, Smile, ChevronRight } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
-// import { useLanguage } from "@context/LanguageContext"; // Removed unused import
 import { getUserProfile, updateUserProfile, getUserHistory } from "@services/api";
 
 const ProfilePage = () => {
@@ -61,7 +61,12 @@ const ProfilePage = () => {
 
   const handleSave = async () => {
     if (!lineProfile?.userId) {
-      alert("ไม่พบข้อมูลผู้ใช้ LINE (Guest Mode ไม่สามารถบันทึกได้)");
+      Swal.fire({
+        icon: "warning",
+        title: "ไม่สามารถบันทึกได้",
+        text: "ไม่พบข้อมูลผู้ใช้ LINE (Guest Mode)",
+        confirmButtonColor: "#F48FB1",
+      });
       return;
     }
 
@@ -79,13 +84,30 @@ const ProfilePage = () => {
       if (response && response.success) {
         setDbProfile(response.user);
         setIsEditingName(false);
-        alert("บันทึกข้อมูลสำเร็จ");
+        Swal.fire({
+          icon: "success",
+          title: "บันทึกสำเร็จ!",
+          text: "ข้อมูลโปรไฟล์ของคุณถูกอัปเดตแล้วค่ะ ✨",
+          confirmButtonColor: "#F48FB1",
+          timer: 2000,
+          showConfirmButton: false,
+        });
       } else {
-         alert("บันทึกไม่สำเร็จ กรุณาลองใหม่");
+        Swal.fire({
+          icon: "error",
+          title: "บันทึกไม่สำเร็จ",
+          text: "กรุณาลองใหม่อีกครั้งค่ะ",
+          confirmButtonColor: "#F48FB1",
+        });
       }
     } catch (error) {
       console.error("Failed to update profile", error);
-      alert("เกิดข้อผิดพลาดในการบันทึก: " + (error.message || "Unknown error"));
+      Swal.fire({
+        icon: "error",
+        title: "เกิดข้อผิดพลาด!",
+        text: "ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่ค่ะ",
+        confirmButtonColor: "#F48FB1",
+      });
     } finally {
       setIsLoading(false);
     }
