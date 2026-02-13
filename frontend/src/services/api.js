@@ -8,12 +8,54 @@ axios.defaults.headers.common["ngrok-skip-browser-warning"] = "true";
 // For local dev with proxy (and ngrok), we use relative path so requests go to the same origin
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
-export const analyzeSkin = async (imageFile, lineUserId) => {
-  const formData = new FormData();
-  formData.append("file", imageFile);
-  formData.append("line_user_id", lineUserId);
+// Utility to resize image
+const resizeImage = (file, maxWidth = 1024) => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
 
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        canvas.toBlob(
+          (blob) => {
+            resolve(new File([blob], file.name, { type: "image/jpeg" }));
+          },
+          "image/jpeg",
+          0.8,
+        );
+      };
+    };
+  });
+};
+
+export const analyzeSkin = async (imageFile, lineUserId) => {
   try {
+    // Resize image before upload to speed up transmission and processing
+    const resizedFile = await resizeImage(imageFile);
+    console.log(
+      `Resized image: ${imageFile.size} -> ${resizedFile.size} bytes`,
+    );
+
+    const formData = new FormData();
+    formData.append("file", resizedFile);
+    formData.append("line_user_id", lineUserId);
+
     const response = await axios.post(`${API_BASE_URL}/api/analyze`, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
