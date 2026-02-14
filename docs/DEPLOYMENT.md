@@ -1,152 +1,105 @@
-# Server Deployment Guide
+# Deployment Guide
 
-This guide explains how to deploy the Skin Analyzer LINE OA application (Backend + Frontend) on a Linux server (e.g., Ubuntu).
+This guide covers how to deploy the Skin Analyzer application.
+- **Backend**: Hugging Face Spaces (Docker)
+- **Frontend**: Vercel
+- **Local Development**: Running on your machine
 
-## Prerequisites
+---
 
-- **OS**: Ubuntu 20.04 LTS or newer
-- **Python**: 3.9+
-- **Node.js**: 18+ (LTS)
-- **Database**: MySQL or PostgreSQL (External or Local)
-- **Web Server**: Nginx
+## 1. Local Development (Running Locally)
 
-## 1. Backend Deployment
+Yes, you can absolutely run the project locally for testing and development.
 
-### 1.1. Setup Python Environment
-```bash
-# Update system
-sudo apt update && sudo apt upgrade -y
+### Backend (Python/FastAPI)
+1. **Navigate to backend:** `cd backend`
+2. **Activate Virtual Environment:**
+   - Windows: `.venv\Scripts\activate`
+   - Mac/Linux: `source .venv/bin/activate`
+3. **Install Dependencies:** `pip install -r requirements.txt`
+4. **Run Server:**
+   ```bash
+   uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+   ```
+   *Server will run at `http://localhost:8000`*
 
-# Install Python and venv
-sudo apt install python3-pip python3-venv libgl1-mesa-glx -y
+### Frontend (React/Vite)
+1. **Navigate to frontend:** `cd frontend`
+2. **Install Dependencies:** `npm install`
+3. **Start Dev Server:** `npm run dev`
+   *App will open at `http://localhost:5173`*
 
-# Clone repository (if not already done)
-# git clone <your-repo-url>
-# cd StartUp-Project-Skin-Analyzer-LINE-OA
+---
 
-# Create virtual environment
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
+## 2. Backend Deployment (Hugging Face Spaces)
 
-# Install dependencies
-pip install -r requirements.txt
-```
+We deploy the backend as a Docker container on Hugging Face Spaces.
 
-### 1.2. Environment Variables
-Create a `.env` file in the `backend` directory:
-```bash
-cp .env.example .env
-nano .env
-```
-Fill in your production details:
-```env
-CHANNEL_SECRET=your_line_channel_secret
-CHANNEL_ACCESS_TOKEN=your_line_channel_access_token
-GEMINI_API_KEY=your_gemini_api_key
-DATABASE_URL=mysql+mysqlconnector://user:password@localhost/dbname
-```
+### Prerequisites
+- Hugging Face Account
+- Created a **Space** (SDK: Docker)
 
-### 1.3. Run with Gunicorn (Production)
-Install Gunicorn:
-```bash
-pip install gunicorn
-```
-Create a systemd service to keep the backend running: `sudo nano /etc/systemd/system/lumina-backend.service`
+### Steps
+1. **Login to Hugging Face (Optional but recommended for CLI):**
+   ```bash
+   huggingface-cli login
+   ```
+2. **Push Code to Space:**
+   You can push the entire repository, or just the backend folder if you set it up as a separate repo.
+   
+   If using the existing `deploy_hf.ps1` script (if restored) or manually:
+   ```bash
+   # Add your Space as a remote
+   git remote add space https://huggingface.co/spaces/YOUR_USERNAME/YOUR_SPACE_NAME
+   
+   # Push to Space (force push to overwrite)
+   git push --force space main
+   ```
+   
+   *Tip: Ensure your `Dockerfile` is in the root of the Space repo or configured correctly.*
 
-```ini
-[Unit]
-Description=Gunicorn instance to serve Lumina Backend
-After=network.target
+3. **Environment Variables (Secrets):**
+   Go to your Space > **Settings** > **Variables and secrets**.
+   Add the following **Secrets**:
+   - `CHANNEL_SECRET`
+   - `CHANNEL_ACCESS_TOKEN`
+   - `GEMINI_API_KEY`
+   - `DATABASE_URL`
 
-[Service]
-User=ubuntu
-Group=www-data
-WorkingDirectory=/path/to/StartUp-Project-Skin-Analyzer-LINE-OA/backend
-Environment="PATH=/path/to/StartUp-Project-Skin-Analyzer-LINE-OA/backend/.venv/bin"
-ExecStart=/path/to/StartUp-Project-Skin-Analyzer-LINE-OA/backend/.venv/bin/gunicorn -w 4 -k uvicorn.workers.UvicornWorker src.main:app --bind 0.0.0.0:8000
+---
 
-[Install]
-WantedBy=multi-user.target
-```
-*Start and enable the service:*
-```bash
-sudo systemctl start lumina-backend
-sudo systemctl enable lumina-backend
-```
+## 3. Frontend Deployment (Vercel)
 
-## 2. Frontend Deployment
+We deploy the React frontend to Vercel.
 
-### 2.1. Build React App
-```bash
-cd ../frontend
+### Steps
+1. **Install Vercel CLI:** `npm i -g vercel`
+2. **Login:** `vercel login`
+3. **Deploy:**
+   Navigate to the frontend folder and run:
+   ```bash
+   cd frontend
+   vercel
+   ```
+   - Follow the prompts.
+   - For **Build Command**: `npm run build`
+   - For **Output Directory**: `dist`
 
-# Install dependencies
-npm install
+4. **Environment Variables:**
+   Go to Vercel Dashboard > Project > Settings > Environment Variables.
+   Add:
+   - `VITE_API_BASE_URL`: Your Hugging Face Backend URL (e.g., `https://hlangkaa-lumina-backend.hf.space`)
+   - `VITE_LIFF_ID`: Your LINE LIFF ID
 
-# Create .env
-nano .env
-# Add: VITE_API_BASE_URL=https://your-domain.com/api
-# Add: VITE_LIFF_ID=your-liff-id
+5. **Redeploy:**
+   If you added environment variables after deploying, redeploy:
+   ```bash
+   vercel --prod
+   ```
 
-# Build for production
-npm run build
-```
-The build output will be in `frontend/dist`.
+---
 
-### 2.2. Serve with Nginx
-Install Nginx:
-```bash
-sudo apt install nginx -y
-```
-Configure Nginx: `sudo nano /etc/nginx/sites-available/lumina`
+## Troubleshooting
 
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-
-    # Frontend (Static Files)
-    location / {
-        root /path/to/StartUp-Project-Skin-Analyzer-LINE-OA/frontend/dist;
-        index index.html;
-        try_files $uri $uri/ /index.html;
-    }
-
-    # Backend API Proxy
-    location /api {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-
-    # LINE Webhook Proxy
-    location /callback {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-
-    # Static Files from Backend (Product Images)
-    location /static {
-        proxy_pass http://127.0.0.1:8000;
-    }
-}
-```
-*Enable site and restart Nginx:*
-```bash
-sudo ln -s /etc/nginx/sites-available/lumina /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl restart nginx
-```
-
-## 3. SSL Configuration (HTTPS)
-LINE requires HTTPS for Webhooks. Use Certbot:
-```bash
-sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d your-domain.com
-```
-
-## 4. Maintenance
-- **Restart Backend**: `sudo systemctl restart lumina-backend`
-- **Logs**: `journalctl -u lumina-backend -f`
+- **CORS Issues**: Ensure your Backend (`main.py`) allows origins from your Vercel domain.
+- **Mixed Content**: Vercel serves via HTTPS, so your Backend MUST also be HTTPS (Hugging Face provides this automatically).
