@@ -100,10 +100,15 @@ backend/
 | Method | Endpoint                      | Description                         |
 | ------ | ----------------------------- | ----------------------------------- |
 | `GET`  | `/`                           | Health check                        |
+| `GET`  | `/debug`                      | List files in static directory      |
 | `POST` | `/callback`                   | LINE webhook receiver               |
 | `POST` | `/api/analyze`                | Analyze skin image (multipart form) |
+| `POST` | `/api/send-flex-result`       | Send analysis result via LINE Push  |
 | `GET`  | `/api/history/{line_user_id}` | Get user's analysis history         |
-| `GET`  | `/api/products`               | Get all products (with optional filtering) |
+| `GET`  | `/api/user/{line_user_id}`    | Get user profile details            |
+| `PUT`  | `/api/user/{line_user_id}`    | Update user profile details         |
+| `GET`  | `/api/products`               | Get all products                    |
+| `GET`  | `/api/products/skin-type/{type}`| Get products by skin type         |
 | `GET`  | `/api/products/{id}`          | Get product details                 |
 
 ### POST `/api/analyze`

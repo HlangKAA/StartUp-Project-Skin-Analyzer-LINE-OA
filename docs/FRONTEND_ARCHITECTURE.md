@@ -67,7 +67,7 @@ frontend/src/
 
 ---
 
-## Curret Page Structure
+## Current Page Structure
 
 | Route           | Page                  | Purpose                                             |
 | --------------- | --------------------- | --------------------------------------------------- |
