@@ -1,6 +1,6 @@
 import React from "react";
 import { Info, Sparkles, Shield, MessageCircle } from "lucide-react";
-import luminaLogo from "@assets/images/lumina.png";
+import luminaLogo from "@assets/images/lumina_logo.png";
 
 const AboutPage = () => {
   return (

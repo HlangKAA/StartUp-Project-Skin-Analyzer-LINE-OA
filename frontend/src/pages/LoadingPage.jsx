@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import luminaLogo from "@assets/images/lumina.png";
+import luminaLogo from "@assets/images/lumina_logo.png";
 
 const LoadingPage = () => {
   const navigate = useNavigate();
