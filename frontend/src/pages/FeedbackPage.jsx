@@ -36,7 +36,7 @@ function StarRating({ value, onChange, label }) {
 }
 
 export default function FeedbackPage() {
-  const { lineProfile } = useLiff();
+  const { lineProfile, liff } = useLiff();
 
   const [ratings, setRatings] = useState({
     accuracy: 0,
@@ -80,11 +80,16 @@ export default function FeedbackPage() {
         title: "ขอบคุณสำหรับข้อเสนอแนะ",
         text: "ความคิดเห็นของคุณถูกส่งเรียบร้อยแล้ว",
         confirmButtonColor: "#fb6f92",
-        confirmButtonText: "ตกลง",
+        confirmButtonText: "ปิด",
         timer: 3000,
         timerProgressBar: true,
       });
-
+      // Close LIFF window after alert
+      if (liff.isInClient()) {
+        liff.closeWindow();
+      } else {
+        window.close();
+      }
     } catch {
       Swal.fire({
         icon: "error",
