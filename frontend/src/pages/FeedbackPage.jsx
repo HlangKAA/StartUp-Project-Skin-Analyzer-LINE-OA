@@ -38,8 +38,17 @@ function StarRating({ value, onChange, label }) {
 
 export default function FeedbackPage() {
   const navigate = useNavigate();
-  const { lineProfile } = useLiff();
+  const { lineProfile, closeWindow, isInClient } = useLiff();
 
+  const handleClose = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else if (isInClient) {
+      closeWindow();
+    } else {
+      navigate("/welcome");
+    }
+  };
   const [ratings, setRatings] = useState({
     accuracy: 0,
     usability: 0,
@@ -86,7 +95,7 @@ export default function FeedbackPage() {
         timer: 3000,
         timerProgressBar: true,
       });
-      navigate(-1);
+      handleClose();
     } catch {
       Swal.fire({
         icon: "error",
@@ -105,7 +114,7 @@ export default function FeedbackPage() {
         {/* Custom Header */}
         <header className="flex items-center justify-between px-4 pt-4 pb-2">
           <button
-            onClick={() => navigate(-1)}
+            onClick={handleClose}
             className="w-10 h-10 flex items-center justify-center rounded-full bg-white/80 shadow-sm hover:bg-pink-50 transition-colors"
           >
             <X size={20} className="text-gray-600" />
