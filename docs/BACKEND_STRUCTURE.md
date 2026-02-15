@@ -73,6 +73,7 @@ backend/
 | **Product**        | `id`, `name`, `brand`, `price`, `target_skin_type`, `properties` (JSON), `shopee_url` | Stores skincare products |
 | **Favorite**       | `id`, `user_id` (FK), `product_id` (FK), `created_at`                  | Stores user favorites   |
 | **AnalysisResult** | `id`, `user_id`, `skin_type`, `confidence_score`, `recommendations`, `image_path` | Stores analysis history |
+| **Feedback**       | `id`, `user_id` (FK), `line_user_id`, `accuracy_rating`, `usability_rating`, `speed_rating`, `liked_most`, `problems`, `feature_request` | Stores user feedback |
 
 ### `skin_classifier.py` - ML Classifier
 
@@ -114,6 +115,7 @@ backend/
 | `GET`  | `/api/favorites/{user_id}`    | Get user's favorite products        |
 | `POST` | `/api/favorites`              | Add product to favorites            |
 | `DELETE`| `/api/favorites/{user_id}/{product_id}` | Remove product from favorites |
+| `POST` | `/api/feedback`               | Submit user feedback (ratings + text) |
 
 ### POST `/api/analyze`
 

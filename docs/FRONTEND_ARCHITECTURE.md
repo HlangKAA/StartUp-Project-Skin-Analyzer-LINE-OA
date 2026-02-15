@@ -58,7 +58,8 @@ frontend/src/
 │   ├── ProfilePage.jsx       # User history/profile
 │   ├── HistoryPage.jsx       # Detailed analysis history
 │   ├── LoadingPage.jsx       # Global loading state
-│   └── AboutPage.jsx         # App info
+│   ├── AboutPage.jsx         # App info
+│   └── FeedbackPage.jsx      # User feedback collection (fullscreen)
 ├── services/
 │   └── api.js                # Axios API client
 └── utils/
@@ -82,7 +83,7 @@ frontend/src/
 | `/history`      | **HistoryPage**       | View full list of past analysis results             |
 | `/loading`      | **LoadingPage**       | Global loading/transition state                     |
 | `/about`        | **AboutPage**         | App info, how it works                              |
-| `/favorites`    | *(Planned)*           | User's favorite products                            |
+| `/feedback`     | **FeedbackPage**      | Feedback collection (fullscreen, no bottom nav)     |
 
 ---
 
@@ -174,6 +175,5 @@ npm run build
 
 ## Next Steps
 
-1. Implement `/favorites` page logic.
-2. Add pagination to ShopPage if product list grows large.
-3. Enhance "AboutPage" with more visual guides.
+1. Add pagination to ShopPage if product list grows large.
+2. Enhance "AboutPage" with more visual guides.

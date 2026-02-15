@@ -19,6 +19,7 @@ import AboutPage from "@pages/AboutPage";
 import ShopPage from "@pages/ShopPage";
 import ProductDetailPage from "@pages/ProductDetailPage";
 import HistoryPage from "@pages/HistoryPage"; // New import
+import FeedbackPage from "@pages/FeedbackPage";
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/shop" element={<ShopPage />} />
                   <Route path="/product/:id" element={<ProductDetailPage />} />
+                  <Route path="/feedback" element={<FeedbackPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Layout>

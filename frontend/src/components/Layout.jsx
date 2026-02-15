@@ -37,7 +37,7 @@ function BottomNav() {
   // Hide nav on Loading, camera, analyzing and result pages (fullscreen experiences)
   // Also hide on product detail pages
   if (
-    ["/", "/camera", "/analyzing", "/result"].includes(location.pathname) ||
+    ["/", "/camera", "/analyzing", "/result", "/feedback"].includes(location.pathname) ||
     location.pathname.startsWith("/product")
   ) {
     return null;
@@ -84,6 +84,7 @@ function Header({ showBack = false, title }) {
     location.pathname === "/" ||
     location.pathname === "/shop" ||
     location.pathname === "/history" ||
+    location.pathname === "/feedback" ||
     (location.pathname === "/welcome" && !showBack) ||
     location.pathname.startsWith("/product")
   ) {
@@ -113,7 +114,7 @@ function Header({ showBack = false, title }) {
 export default function Layout({ children, showBack = false, title }) {
   const location = useLocation();
   // Check if current page should have bottom nav
-  const hasBottomNav = !["/", "/camera", "/analyzing", "/result"].includes(
+  const hasBottomNav = !["/", "/camera", "/analyzing", "/result", "/feedback"].includes(
     location.pathname,
   );
 

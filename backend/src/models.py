@@ -71,3 +71,24 @@ class Favorite(Base):
 # Add back_populates to User model
 User.favorites = relationship("Favorite", back_populates="user")
 
+
+class Feedback(Base):
+    __tablename__ = "feedbacks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    line_user_id = Column(String(50), nullable=True)
+
+    # Star ratings (1-5)
+    accuracy_rating = Column(Integer, nullable=False)
+    usability_rating = Column(Integer, nullable=False)
+    speed_rating = Column(Integer, nullable=False)
+
+    # Text feedback
+    liked_most = Column(Text, nullable=True)
+    problems = Column(Text, nullable=True)
+    feature_request = Column(Text, nullable=True)
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User", foreign_keys=[user_id])

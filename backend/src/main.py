@@ -19,7 +19,7 @@ from src.skin_classifier import classifier
 from src.face_detector import check_face
 from src.database import engine, get_db, Base, SessionLocal
 from src.database import engine, get_db, Base, SessionLocal
-from src.models import User, AnalysisResult, Product, Favorite
+from src.models import User, AnalysisResult, Product, Favorite, Feedback
 from src import recommender
 
 # Import LINE handlers from separated module
@@ -95,6 +95,15 @@ class UserUpdate(BaseModel):
 class FavoriteRequest(BaseModel):
     line_user_id: str
     product_id: int
+
+class FeedbackCreate(BaseModel):
+    line_user_id: str
+    accuracy_rating: int
+    usability_rating: int
+    speed_rating: int
+    liked_most: Optional[str] = None
+    problems: Optional[str] = None
+    feature_request: Optional[str] = None
 
 # --- API Endpoints ---
 
@@ -378,6 +387,30 @@ def remove_favorite(line_user_id: str, product_id: int, db: Session = Depends(ge
         return {"success": True, "message": "Removed from favorites"}
     
     return {"success": False, "message": "Favorite not found"}
+
+# --- Feedback API Endpoint ---
+
+@app.post("/api/feedback")
+def submit_feedback(data: FeedbackCreate, db: Session = Depends(get_db)):
+    """Submit user feedback with ratings and comments."""
+    user = db.query(User).filter(User.line_user_id == data.line_user_id).first()
+    user_id = user.id if user else None
+
+    feedback = Feedback(
+        user_id=user_id,
+        line_user_id=data.line_user_id,
+        accuracy_rating=data.accuracy_rating,
+        usability_rating=data.usability_rating,
+        speed_rating=data.speed_rating,
+        liked_most=data.liked_most,
+        problems=data.problems,
+        feature_request=data.feature_request,
+    )
+    db.add(feedback)
+    db.commit()
+    db.refresh(feedback)
+
+    return {"success": True, "feedback_id": feedback.id}
 
 if __name__ == "__main__":
     import uvicorn

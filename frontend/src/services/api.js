@@ -178,3 +178,16 @@ export const removeFavorite = async (lineUserId, productId) => {
     throw error;
   }
 };
+
+export const submitFeedback = async (lineUserId, feedbackData) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/api/feedback`, {
+      line_user_id: lineUserId,
+      ...feedbackData,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Submit feedback failed", error);
+    throw error;
+  }
+};
