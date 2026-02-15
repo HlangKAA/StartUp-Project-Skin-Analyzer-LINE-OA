@@ -141,3 +141,40 @@ export const getProductById = async (productId) => {
     return null;
   }
 };
+
+export const getFavorites = async (lineUserId) => {
+  try {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/favorites/${lineUserId}`,
+    );
+    return response.data.favorites;
+  } catch (error) {
+    console.error("Fetch favorites failed", error);
+    return [];
+  }
+};
+
+export const addFavorite = async (lineUserId, productId) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/api/favorites`, {
+      line_user_id: lineUserId,
+      product_id: productId,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Add favorite failed", error);
+    throw error;
+  }
+};
+
+export const removeFavorite = async (lineUserId, productId) => {
+  try {
+    const response = await axios.delete(
+      `${API_BASE_URL}/api/favorites/${lineUserId}/${productId}`,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Remove favorite failed", error);
+    throw error;
+  }
+};
