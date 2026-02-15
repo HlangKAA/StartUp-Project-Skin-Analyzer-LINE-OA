@@ -113,6 +113,12 @@ const ShopPage = () => {
         if (activeCategory === "cleanser") {
           return type.includes("cleans") || type === "cleanser";
         }
+        if (activeCategory === "moisturizer") {
+          return type.includes("moisturizer") || type.includes("cream") || type.includes("lotion") || type.includes("treatment") || type.includes("emulsion");
+        }
+        if (activeCategory === "foundation") { // "Makeup" in UI
+          return type.includes("foundation") || type.includes("cushion") || type.includes("concealer") || type.includes("powder") || type.includes("highlighter") || type.includes("blush") || type.includes("primer");
+        }
         if (activeCategory === "acne") {
           return type.includes("acne");
         }
