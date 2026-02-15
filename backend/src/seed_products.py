@@ -18,21 +18,26 @@ def seed_products():
     db = SessionLocal()
 
     count = db.query(Product).count()
-    if count > 0:
-        print("Clearing favorites first to avoid foreign key violations...")
-        fav_count = db.query(Favorite).count()
-        print(f"Found {fav_count} favorites to delete.")
-        # db.query(Favorite).delete()
-        # db.commit()
-        # Use raw SQL to force deletion
+    # Clear existing data
+    print("Clearing existing data...")
+    try:
+        # Try TRUNCATE first (faster and resets IDs)
+        # CASCADE is needed because of Foreign Keys in favorites
+        db.execute(text("TRUNCATE TABLE products CASCADE"))
+        db.commit()
+        print("Existing products truncated.")
+    except Exception as e:
+        print(f"TRUNCATE failed: {e}. Falling back to DELETE.")
+        db.rollback()
+        
+        # Fallback: Delete favorites first
         db.execute(text("DELETE FROM favorites"))
         db.commit()
         
-        fav_count_after = db.query(Favorite).count()
-        print(f"Favorites remaining: {fav_count_after}")
-
+        # Then delete products
         db.query(Product).delete()
         db.commit()
+        print("Existing products deleted.")
     
     # Alter table to support longer URLs (Text type) - works on both PostgreSQL and MySQL
     try:
@@ -87,9 +92,9 @@ def seed_products():
                         if "/" not in img_path:
                             img_path = f"product_ice/{img_path}"
                         
-                        # Replace .png/.jpg/.jpeg extensions with .webp
+                        # Replace .png/.jpg/.jpeg/.gif/.bmp/.tiff extensions with .webp
                         base, ext = os.path.splitext(img_path)
-                        if ext.lower() in ['.png', '.jpg', '.jpeg']:
+                        if not ext or ext.lower() in ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif']:
                             img_path = f"{base}.webp"
 
                 product_data = {
@@ -115,28 +120,34 @@ def seed_products():
 
     print(f"Seeding {len(products_data)} products...")
 
+    import time
+    count = 0
     for p in products_data:
-        product = Product(
-            name=p["name"],
-            brand=p["brand"],
-            describe=p["describe"],
-            price=p["price"],
-            img_path=p["img_path"], # Already normalized or defaulted
-            target_skin_type=p["target_skin_type"],
-            product_type=p["product_type"],
-            shopee_url=p["shopee_url"],
-            lazada_url=p["lazada_url"],
-            properties=p["properties"]
-        )
         try:
+             # Create product
+            product = Product(
+                name=p["name"],
+                brand=p["brand"],
+                describe=p["describe"],
+                price=p["price"],
+                img_path=p["img_path"],
+                target_skin_type=p["target_skin_type"],
+                product_type=p["product_type"],
+                shopee_url=p["shopee_url"],
+                lazada_url=p["lazada_url"],
+                properties=p["properties"]
+            )
             db.add(product)
-            db.commit() # Commit each product to see which one fails, or batch them but catch error
-        except Exception as e:
-            print(f"❌ Error adding product '{p['name']}': {e}")
+            db.commit()
+            count += 1
+            if count % 10 == 0:
+                print(f"Seeded {count} products...")
+            time.sleep(0.1) # Gentle pace
+        except Exception as ignored:
+            print(f"Failed to seed product {p['name']}: {ignored}")
             db.rollback()
 
-    # db.commit() # Already committed in loop for debugging
-    print(f"✅ Seeding process completed.")
+    print(f"✅ Seeding process completed. Total seeded: {count}")
     db.close()
 
 if __name__ == "__main__":

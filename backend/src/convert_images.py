@@ -14,7 +14,8 @@ def convert_images_to_webp(directory):
     
     for root, dirs, files in os.walk(directory):
         for file in files:
-            if file.lower().endswith(".png") or file.lower().endswith(".jpg") or file.lower().endswith(".jpeg"):
+            ext = os.path.splitext(file)[1].lower()
+            if ext in [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff", ".tif"]:
                 image_path = os.path.join(root, file)
                 file_name_without_ext = os.path.splitext(image_path)[0]
                 webp_path = f"{file_name_without_ext}.webp"
@@ -56,7 +57,8 @@ if __name__ == "__main__":
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     target_dirs = [
         os.path.join(base_dir, "static", "pic_products"),
-        os.path.join(base_dir, "static", "product_ice")
+        os.path.join(base_dir, "static", "product_ice"),
+        os.path.join(base_dir, "static", "LMNSkincare")
     ]
     
     for d in target_dirs:
