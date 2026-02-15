@@ -1,6 +1,6 @@
 import React from "react";
 import { Info, Sparkles, Shield, MessageCircle } from "lucide-react";
-const luminaLogo = "/images/logo/lumina_logo.png";
+const luminaLogo = "https://media.discordapp.net/attachments/855410559401852939/1472460195279011893/Lumina.png?ex=6992a6eb&is=6991556b&hm=1e52103bfd15f5426175a34eb5c424d82509786cd213047d833cd9f90497c1d6&=&format=webp&quality=lossless&width=989&height=989";
 
 const AboutPage = () => {
   return (
