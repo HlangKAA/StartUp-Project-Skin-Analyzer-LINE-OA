@@ -1,6 +1,6 @@
 """
 Product Seeder Script
-Seeds the database with products from backend/src/data/products.csv.
+Seeds the database with products from backend/src/data/products-s.csv.
 Run: python -m src.seed_products  (from backend/ directory)
 """
 import sys
@@ -11,20 +11,31 @@ import json
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.database import SessionLocal
-from src.models import Product
+from src.models import Product, Favorite
+from sqlalchemy import text
 
 def seed_products():
     db = SessionLocal()
 
     count = db.query(Product).count()
     if count > 0:
-        print(f"Products table already has {count} items. Clearing for re-seed...")
+        print("Clearing favorites first to avoid foreign key violations...")
+        fav_count = db.query(Favorite).count()
+        print(f"Found {fav_count} favorites to delete.")
+        # db.query(Favorite).delete()
+        # db.commit()
+        # Use raw SQL to force deletion
+        db.execute(text("DELETE FROM favorites"))
+        db.commit()
+        
+        fav_count_after = db.query(Favorite).count()
+        print(f"Favorites remaining: {fav_count_after}")
+
         db.query(Product).delete()
         db.commit()
     
     # Alter table to support longer URLs (Text type) - works on both PostgreSQL and MySQL
     try:
-        from sqlalchemy import text
         print("Altering table to support long URLs...")
         # Try PostgreSQL syntax first
         try:
@@ -40,42 +51,45 @@ def seed_products():
     except Exception as e:
         print(f"Warning: Could not alter table (might already be updated or diff DB): {e}")
         db.rollback()
-    csv_path = os.path.join(os.path.dirname(__file__), "data", "products.csv")
+    csv_path = os.path.join(os.path.dirname(__file__), "data", "products-s.csv")
     print(f"Reading products from {csv_path}...")
 
     products_data = []
     
     try:
         with open(csv_path, mode='r', encoding='utf-8') as csv_file:
-            # Check if the file has a header
-            sample = csv_file.read(1024)
-            csv_file.seek(0)
-            has_header = csv.Sniffer().has_header(sample)
+            # Skip Sniffer, assume comma delimiter and header exists
+            reader = csv.DictReader(csv_file)
             
-            reader = csv.DictReader(csv_file) if has_header else csv.reader(csv_file)
-            
-            if not has_header:
-                print("Error: CSV file must have a header row matching the database columns.")
-                return
-
             for row in reader:
                 # Construct properties JSON
                 properties = {
                     "ingredients": row.get("ingredients", ""),
                     "benefits": row.get("benefits", ""),
                     "skin_match_score": {
-                        "dry": int(row.get("match_dry", 0)) if row.get("match_dry") else 0,
-                        "oily": int(row.get("match_oily", 0)) if row.get("match_oily") else 0,
-                        "normal": int(row.get("match_normal", 0)) if row.get("match_normal") else 0
+                        "dry": int(float(row.get("match_dry", 0))) if row.get("match_dry") else 0,
+                        "oily": int(float(row.get("match_oily", 0))) if row.get("match_oily") else 0,
+                        "normal": int(float(row.get("match_normal", 0))) if row.get("match_normal") else 0
                     }
                 }
+
+                # Handle image path fallback
+                img_path = row.get("img_path", "").strip()
+                if not img_path or img_path.lower() == "null":
+                    img_path = "product_ice"
+                else:
+                    # Normalize path separators
+                    img_path = img_path.replace("\\", "/")
+                    # If just a filename, assume it's in product_ice
+                    if "/" not in img_path:
+                        img_path = f"product_ice/{img_path}"
 
                 product_data = {
                     "name": row.get("name"),
                     "brand": row.get("brand"),
                     "price": float(row.get("price", 0)) if row.get("price") else 0.0,
                     "describe": row.get("describe"),
-                    "img_path": row.get("img_path"),
+                    "img_path": img_path,
                     "target_skin_type": row.get("target_skin_type"),
                     "product_type": row.get("product_type"),
                     "shopee_url": row.get("shopee_url"),
@@ -99,18 +113,31 @@ def seed_products():
             brand=p["brand"],
             describe=p["describe"],
             price=p["price"],
-            img_path=p["img_path"].replace("\\", "/"), # Fix path separators if needed
+            img_path=p["img_path"], # Already normalized or defaulted
             target_skin_type=p["target_skin_type"],
             product_type=p["product_type"],
             shopee_url=p["shopee_url"],
             lazada_url=p["lazada_url"],
             properties=p["properties"]
         )
-        db.add(product)
+        try:
+            db.add(product)
+            db.commit() # Commit each product to see which one fails, or batch them but catch error
+        except Exception as e:
+            print(f"❌ Error adding product '{p['name']}': {e}")
+            db.rollback()
 
-    db.commit()
-    print(f"✅ Inserted {len(products_data)} products successfully!")
+    # db.commit() # Already committed in loop for debugging
+    print(f"✅ Seeding process completed.")
     db.close()
 
 if __name__ == "__main__":
-    seed_products()
+    print("🚀 Starting seeding script...")
+    try:
+        seed_products()
+    except Exception:
+        import traceback
+        with open("error_log.txt", "w", encoding="utf-8") as f:
+            traceback.print_exc(file=f)
+        traceback.print_exc()
+    print("🏁 Script finished.")

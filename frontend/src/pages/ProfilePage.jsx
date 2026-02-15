@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-import { User, History, Camera, Settings, Edit2, Save, X, Calendar, Smile, ChevronRight } from "lucide-react";
+import { User, History, Settings, Edit2, Save, X, Calendar, Smile, ChevronRight } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
 import { getUserProfile, updateUserProfile, getUserHistory } from "@services/api";
 
@@ -253,13 +253,7 @@ const ProfilePage = () => {
 
       {/* Action Buttons */}
       <div className="space-y-3">
-        <button
-          onClick={() => navigate("/camera")}
-          className="w-full bg-gradient-to-r from-pink-400 to-pink-500 text-white py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-transform"
-        >
-          <Camera size={20} />
-          เริ่มวิเคราะห์ผิวหน้า
-        </button>
+
 
         <button 
           onClick={() => navigate("/history")}
