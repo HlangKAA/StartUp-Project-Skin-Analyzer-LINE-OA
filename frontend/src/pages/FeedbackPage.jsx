@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { X, Star, Send } from "lucide-react";
+import { Star, Send } from "lucide-react";
 import Swal from "sweetalert2";
 import { useLiff } from "@context/LiffContext";
 import { submitFeedback } from "@services/api";
@@ -37,18 +36,8 @@ function StarRating({ value, onChange, label }) {
 }
 
 export default function FeedbackPage() {
-  const navigate = useNavigate();
-  const { lineProfile, closeWindow, isInClient } = useLiff();
+  const { lineProfile } = useLiff();
 
-  const handleClose = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else if (isInClient) {
-      closeWindow();
-    } else {
-      navigate("/welcome");
-    }
-  };
   const [ratings, setRatings] = useState({
     accuracy: 0,
     usability: 0,
@@ -95,7 +84,7 @@ export default function FeedbackPage() {
         timer: 3000,
         timerProgressBar: true,
       });
-      handleClose();
+
     } catch {
       Swal.fire({
         icon: "error",
@@ -111,18 +100,10 @@ export default function FeedbackPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-pink-50 via-rose-50 to-white flex flex-col items-center">
       <div className="w-full max-w-md mx-auto flex flex-col min-h-screen">
-        {/* Custom Header */}
-        <header className="flex items-center justify-between px-4 pt-4 pb-2">
-          <button
-            onClick={handleClose}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/80 shadow-sm hover:bg-pink-50 transition-colors"
-          >
-            <X size={20} className="text-gray-600" />
-          </button>
+        <header className="flex items-center justify-center px-4 pt-4 pb-2">
           <span className="font-semibold text-gray-800 text-lg tracking-wide">
             LUMINA
           </span>
-          <div className="w-10" />
         </header>
 
         {/* Content */}
