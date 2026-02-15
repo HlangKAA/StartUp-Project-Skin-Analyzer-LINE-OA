@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LiffProvider } from "@context/LiffContext";
 import { SkinAnalysisProvider } from "@features/skin-analysis/context/SkinAnalysisContext";
 import { LanguageProvider } from "@context/LanguageContext";
+import { FavoritesProvider } from "@context/FavoritesContext";
 
 // Layout
 import Layout from "@components/Layout";
@@ -24,23 +25,25 @@ function App() {
     <LiffProvider>
       <SkinAnalysisProvider>
         <LanguageProvider>
-          <BrowserRouter>
-            <Layout>
-              <Routes>
-                <Route path="/" element={<LoadingPage />} />
-                <Route path="/welcome" element={<WelcomePage />} />
-                <Route path="/camera" element={<CameraPage />} />
-                <Route path="/analyzing" element={<AnalyzingPage />} />
-                <Route path="/result" element={<ResultPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/history" element={<HistoryPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/shop" element={<ShopPage />} />
-                <Route path="/product/:id" element={<ProductDetailPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Layout>
-          </BrowserRouter>
+          <FavoritesProvider>
+            <BrowserRouter>
+              <Layout>
+                <Routes>
+                  <Route path="/" element={<LoadingPage />} />
+                  <Route path="/welcome" element={<WelcomePage />} />
+                  <Route path="/camera" element={<CameraPage />} />
+                  <Route path="/analyzing" element={<AnalyzingPage />} />
+                  <Route path="/result" element={<ResultPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/history" element={<HistoryPage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/shop" element={<ShopPage />} />
+                  <Route path="/product/:id" element={<ProductDetailPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Layout>
+            </BrowserRouter>
+          </FavoritesProvider>
         </LanguageProvider>
       </SkinAnalysisProvider>
     </LiffProvider>

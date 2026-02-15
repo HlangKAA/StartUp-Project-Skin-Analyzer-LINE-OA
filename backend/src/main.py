@@ -18,7 +18,8 @@ from typing import Optional
 from src.skin_classifier import classifier
 from src.face_detector import check_face
 from src.database import engine, get_db, Base, SessionLocal
-from src.models import User, AnalysisResult, Product
+from src.database import engine, get_db, Base, SessionLocal
+from src.models import User, AnalysisResult, Product, Favorite
 from src import recommender
 
 # Import LINE handlers from separated module
@@ -90,6 +91,10 @@ class UserUpdate(BaseModel):
     picture_url: Optional[str] = None
     gender: Optional[str] = None
     birth_date: Optional[date] = None
+
+class FavoriteRequest(BaseModel):
+    line_user_id: str
+    product_id: int
 
 # --- API Endpoints ---
 
@@ -313,7 +318,66 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
     return product_to_dict(product)
+
+# --- Favorites API Endpoints ---
+
+@app.get("/api/favorites/{line_user_id}")
+def get_user_favorites(line_user_id: str, db: Session = Depends(get_db)):
+    """Get list of favorite product IDs for a user"""
+    user = db.query(User).filter(User.line_user_id == line_user_id).first()
+    if not user:
+        return {"favorites": []}
+    
+    favorites = db.query(Favorite).filter(Favorite.user_id == user.id).all()
+    return {"favorites": [f.product_id for f in favorites]}
+
+@app.post("/api/favorites")
+def add_favorite(req: FavoriteRequest, db: Session = Depends(get_db)):
+    """Add a product to favorites"""
+    user = db.query(User).filter(User.line_user_id == req.line_user_id).first()
+    if not user:
+        # Auto-create user if strictly needed, or raise 404
+        user = User(line_user_id=req.line_user_id)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    
+    # Check if already exists
+    existing = db.query(Favorite).filter(
+        Favorite.user_id == user.id,
+        Favorite.product_id == req.product_id
+    ).first()
+    
+    if existing:
+        return {"success": True, "message": "Already in favorites"}
+    
+    new_fav = Favorite(user_id=user.id, product_id=req.product_id)
+    db.add(new_fav)
+    db.commit()
+    
+    return {"success": True, "message": "Added to favorites"}
+
+@app.delete("/api/favorites/{line_user_id}/{product_id}")
+def remove_favorite(line_user_id: str, product_id: int, db: Session = Depends(get_db)):
+    """Remove a product from favorites"""
+    user = db.query(User).filter(User.line_user_id == line_user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
+    fav = db.query(Favorite).filter(
+        Favorite.user_id == user.id, 
+        Favorite.product_id == product_id
+    ).first()
+    
+    if fav:
+        db.delete(fav)
+        db.commit()
+        return {"success": True, "message": "Removed from favorites"}
+    
+    return {"success": False, "message": "Favorite not found"}
 
 if __name__ == "__main__":
     import uvicorn

@@ -2,13 +2,13 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   SlidersHorizontal,
-  ShoppingBag,
   Search,
   Plus,
   Heart,
   ChevronRight,
 } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
+import { useFavorites } from "@context/FavoritesContext";
 import {
   getAllProducts,
   getProductsBySkinType,
@@ -49,7 +49,9 @@ const ShopPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [aiMatchEnabled, setAiMatchEnabled] = useState(false);
   const [userSkinType, setUserSkinType] = useState(null);
-  const [favorites, setFavorites] = useState(new Set());
+  
+  const { favorites, toggleFavorite } = useFavorites();
+  const [showFavorites, setShowFavorites] = useState(false);
   const [sortOption, setSortOption] = useState("brand-asc"); // Default: Brand A-Z
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
 
@@ -92,23 +94,19 @@ const ShopPage = () => {
     fetchProducts();
   }, [aiMatchEnabled, userSkinType]);
 
-  const toggleFavorite = (productId) => {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(productId)) {
-        next.delete(productId);
-      } else {
-        next.add(productId);
-      }
-      return next;
-    });
-  };
+
+
+
 
   // Filter products by category and search
   const filteredProducts = useMemo(() => {
     let result = products;
 
-    if (activeCategory !== "all") {
+    if (showFavorites) {
+      result = result.filter(p => favorites.has(p.id));
+    }
+
+    if (activeCategory !== "all" && !showFavorites) {
       result = result.filter((p) => {
         const type = p.product_type?.toLowerCase() || "";
         // Group cleansing-related products under "cleanser"
@@ -143,7 +141,7 @@ const ShopPage = () => {
           return 0;
       }
     });
-  }, [products, activeCategory, searchQuery, sortOption]);
+  }, [products, activeCategory, searchQuery, sortOption, showFavorites, favorites]);
 
   const skinTypeLabel = userSkinType
     ? { dry: "ผิวแห้ง", oily: "ผิวมัน", normal: "ผิวธรรมดา" }[userSkinType] ||
@@ -165,29 +163,20 @@ const ShopPage = () => {
             {isSortMenuOpen && (
               <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
                 <button
-                  onClick={() => {
-                    setSortOption("brand-asc");
-                    setIsSortMenuOpen(false);
-                  }}
+                  onClick={() => { setSortOption("brand-asc"); setIsSortMenuOpen(false); }}
                   className={`w-full text-left px-4 py-2.5 text-sm hover:bg-pink-50 transition-colors ${sortOption === "brand-asc" ? "text-pink-500 font-medium bg-pink-50" : "text-gray-700"}`}
                 >
                   แบรนด์ (A-Z)
                 </button>
                 <div className="h-px bg-gray-100 mx-3 my-1" />
                 <button
-                  onClick={() => {
-                    setSortOption("price-asc");
-                    setIsSortMenuOpen(false);
-                  }}
+                  onClick={() => { setSortOption("price-asc"); setIsSortMenuOpen(false); }}
                   className={`w-full text-left px-4 py-2.5 text-sm hover:bg-pink-50 transition-colors ${sortOption === "price-asc" ? "text-pink-500 font-medium bg-pink-50" : "text-gray-700"}`}
                 >
                   ราคา (ต่ำ - สูง)
                 </button>
                 <button
-                  onClick={() => {
-                    setSortOption("price-desc");
-                    setIsSortMenuOpen(false);
-                  }}
+                  onClick={() => { setSortOption("price-desc"); setIsSortMenuOpen(false); }}
                   className={`w-full text-left px-4 py-2.5 text-sm hover:bg-pink-50 transition-colors ${sortOption === "price-desc" ? "text-pink-500 font-medium bg-pink-50" : "text-gray-700"}`}
                 >
                   ราคา (สูง - ต่ำ)
@@ -202,10 +191,17 @@ const ShopPage = () => {
               />
             )}
           </div>
-          <h1 className="text-lg font-bold text-gray-800">Lumina Shop</h1>
-          <button className="p-2 -mr-2 text-gray-500 hover:text-pink-500 transition-colors relative">
-            <ShoppingBag size={20} />
-          </button>
+          <h1 className="text-lg font-bold text-gray-800">
+            {showFavorites ? "My Favorites" : "Lumina Shop"}
+          </h1>
+          <div className="flex items-center -mr-2">
+            <button
+              onClick={() => setShowFavorites(!showFavorites)}
+              className={`p-2 transition-colors relative ${showFavorites ? "text-pink-500" : "text-gray-500 hover:text-pink-500"}`}
+            >
+              <Heart size={20} fill={showFavorites ? "currentColor" : "none"} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -276,31 +272,35 @@ const ShopPage = () => {
           />
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex gap-2 mb-5 overflow-x-auto pb-1 scrollbar-hide">
-          {categories.map((cat) => (
-            <button
-              key={cat.key}
-              onClick={() => setActiveCategory(cat.key)}
-              className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                activeCategory === cat.key
-                  ? "bg-gradient-to-r from-pink-400 to-pink-500 text-white shadow-md shadow-pink-200"
-                  : "bg-white text-gray-500 border border-gray-200 hover:border-pink-200 hover:text-pink-500"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
+        {/* Category Tabs (Hide when showing favorites) */}
+        {!showFavorites && (
+          <div className="flex gap-2 mb-5 overflow-x-auto pb-1 scrollbar-hide">
+            {categories.map((cat) => (
+              <button
+                key={cat.key}
+                onClick={() => setActiveCategory(cat.key)}
+                className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  activeCategory === cat.key
+                    ? "bg-gradient-to-r from-pink-400 to-pink-500 text-white shadow-md shadow-pink-200"
+                    : "bg-white text-gray-500 border border-gray-200 hover:border-pink-200 hover:text-pink-500"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Section Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-bold text-gray-800">
-            คัดสรรมาเพื่อคุณ
+            {showFavorites ? "รายการที่คุณถูกใจ" : "คัดสรรมาเพื่อคุณ"}
           </h2>
-          <button className="text-pink-500 text-sm font-medium flex items-center gap-0.5 hover:text-pink-600 transition-colors">
-            ดูทั้งหมด <ChevronRight size={16} />
-          </button>
+          {!showFavorites && (
+            <button className="text-pink-500 text-sm font-medium flex items-center gap-0.5 hover:text-pink-600 transition-colors">
+              ดูทั้งหมด <ChevronRight size={16} />
+            </button>
+          )}
         </div>
 
         {/* Product Grid */}
@@ -321,9 +321,15 @@ const ShopPage = () => {
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-16">
             <div className="w-16 h-16 bg-pink-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Search size={28} className="text-pink-300" />
+              {showFavorites ? (
+                <Heart size={28} className="text-pink-300" />
+              ) : (
+                <Search size={28} className="text-pink-300" />
+              )}
             </div>
-            <p className="text-gray-400 text-sm">ไม่พบสินค้าที่ค้นหา</p>
+            <p className="text-gray-400 text-sm">
+              {showFavorites ? "ยังไม่มีรายการที่ถูกใจ" : "ไม่พบสินค้าที่ค้นหา"}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

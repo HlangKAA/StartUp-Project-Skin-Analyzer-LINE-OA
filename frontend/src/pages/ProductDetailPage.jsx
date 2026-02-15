@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, Share2, Heart, ShoppingBag, Star, ExternalLink } from "lucide-react";
 import { useLiff } from "@context/LiffContext";
+import { useFavorites } from "@context/FavoritesContext";
 import { getProductById } from "@services/api";
 
 // Dynamic match score from product properties
@@ -30,7 +31,7 @@ const ProductDetailPage = () => {
 
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [userSkinType, setUserSkinType] = useState(null);
 
@@ -158,13 +159,13 @@ const ProductDetailPage = () => {
               {product.name}
             </h1>
             <button
-              onClick={() => setIsFavorite(!isFavorite)}
+              onClick={() => toggleFavorite(product.id)}
               className="mt-1 shrink-0"
             >
               <Heart
                 size={24}
                 className={`transition-colors ${
-                  isFavorite ? "text-pink-500 fill-pink-500" : "text-gray-300"
+                  isFavorite(product.id) ? "text-pink-500 fill-pink-500" : "text-gray-300"
                 }`}
               />
             </button>

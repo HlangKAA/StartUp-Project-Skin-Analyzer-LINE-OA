@@ -56,3 +56,18 @@ class AnalysisResult(Base):
     
     owner = relationship("User", back_populates="analysis_results")
 
+
+class Favorite(Base):
+    __tablename__ = "favorites"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    product_id = Column(Integer, ForeignKey("products.id"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User", back_populates="favorites")
+    product = relationship("Product")
+
+# Add back_populates to User model
+User.favorites = relationship("Favorite", back_populates="user")
+
