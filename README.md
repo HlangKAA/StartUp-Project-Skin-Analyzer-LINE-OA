@@ -1,3 +1,13 @@
+---
+title: Lumina Backend
+emoji: 🌸
+colorFrom: pink
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🌸 Lumina - Skin Analyzer LINE OA
 
 A comprehensive AI-powered skin analysis platform integrated with LINE Official Account. Analyze your skin type with deep learning, get personalized product recommendations, and chat with an AI skincare advisor.
@@ -11,6 +21,7 @@ A comprehensive AI-powered skin analysis platform integrated with LINE Official 
 - **Product Recommendations**: Smart matching based on skin analysis results
 - **SweetAlert2 UI**: Premium popup notifications throughout the app
 - **Multi-Database**: Supports MySQL, PostgreSQL (Supabase), and SQLite
+- **Favorites System**: Save favorite products (Database backed)
 
 ## 🛠 Tech Stack
 
@@ -131,6 +142,9 @@ Double-click **`start_dev.bat`** in the root folder.
 | `GET` | `/api/products/{id}` | Product details |
 | `GET` | `/api/user/{id}` | User profile |
 | `PUT` | `/api/user/{id}` | Update user profile |
+| `GET` | `/api/favorites/{id}` | Get User Favorites |
+| `POST` | `/api/favorites` | Add Favorite |
+| `DELETE` | `/api/favorites/{uid}/{pid}` | Remove Favorite |
 
 ## 🔐 Environment Variables
 
