@@ -1,8 +1,19 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { SlidersHorizontal, ShoppingBag, Search, Plus, Heart, ChevronRight } from "lucide-react";
+import {
+  SlidersHorizontal,
+  ShoppingBag,
+  Search,
+  Plus,
+  Heart,
+  ChevronRight,
+} from "lucide-react";
 import { useLiff } from "@context/LiffContext";
-import { getAllProducts, getProductsBySkinType, getUserHistory } from "@services/api";
+import {
+  getAllProducts,
+  getProductsBySkinType,
+  getUserHistory,
+} from "@services/api";
 
 const categories = [
   { key: "all", label: "ทั้งหมด" },
@@ -39,6 +50,8 @@ const ShopPage = () => {
   const [aiMatchEnabled, setAiMatchEnabled] = useState(false);
   const [userSkinType, setUserSkinType] = useState(null);
   const [favorites, setFavorites] = useState(new Set());
+  const [sortOption, setSortOption] = useState("brand-asc"); // Default: Brand A-Z
+  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
 
   // Fetch user's latest skin type for AI Match
   useEffect(() => {
@@ -114,15 +127,27 @@ const ShopPage = () => {
       result = result.filter(
         (p) =>
           p.name?.toLowerCase().includes(q) ||
-          p.brand?.toLowerCase().includes(q)
+          p.brand?.toLowerCase().includes(q),
       );
     }
 
-    return result;
-  }, [products, activeCategory, searchQuery]);
+    return result.sort((a, b) => {
+      switch (sortOption) {
+        case "price-asc":
+          return (a.price || 0) - (b.price || 0);
+        case "price-desc":
+          return (b.price || 0) - (a.price || 0);
+        case "brand-asc":
+          return (a.brand || "").localeCompare(b.brand || "");
+        default:
+          return 0;
+      }
+    });
+  }, [products, activeCategory, searchQuery, sortOption]);
 
   const skinTypeLabel = userSkinType
-    ? { dry: "ผิวแห้ง", oily: "ผิวมัน", normal: "ผิวธรรมดา" }[userSkinType] || userSkinType
+    ? { dry: "ผิวแห้ง", oily: "ผิวมัน", normal: "ผิวธรรมดา" }[userSkinType] ||
+      userSkinType
     : null;
 
   return (
@@ -130,9 +155,53 @@ const ShopPage = () => {
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-pink-100/50">
         <div className="flex items-center justify-between px-5 h-14 max-w-md mx-auto">
-          <button className="p-2 -ml-2 text-gray-500 hover:text-pink-500 transition-colors">
-            <SlidersHorizontal size={20} />
-          </button>
+          <div className="relative">
+            <button
+              onClick={() => setIsSortMenuOpen(!isSortMenuOpen)}
+              className="p-2 -ml-2 text-gray-500 hover:text-pink-500 transition-colors"
+            >
+              <SlidersHorizontal size={20} />
+            </button>
+            {isSortMenuOpen && (
+              <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
+                <button
+                  onClick={() => {
+                    setSortOption("brand-asc");
+                    setIsSortMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-sm hover:bg-pink-50 transition-colors ${sortOption === "brand-asc" ? "text-pink-500 font-medium bg-pink-50" : "text-gray-700"}`}
+                >
+                  แบรนด์ (A-Z)
+                </button>
+                <div className="h-px bg-gray-100 mx-3 my-1" />
+                <button
+                  onClick={() => {
+                    setSortOption("price-asc");
+                    setIsSortMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-sm hover:bg-pink-50 transition-colors ${sortOption === "price-asc" ? "text-pink-500 font-medium bg-pink-50" : "text-gray-700"}`}
+                >
+                  ราคา (ต่ำ - สูง)
+                </button>
+                <button
+                  onClick={() => {
+                    setSortOption("price-desc");
+                    setIsSortMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-sm hover:bg-pink-50 transition-colors ${sortOption === "price-desc" ? "text-pink-500 font-medium bg-pink-50" : "text-gray-700"}`}
+                >
+                  ราคา (สูง - ต่ำ)
+                </button>
+              </div>
+            )}
+            {/* Backdrop for closing menu */}
+            {isSortMenuOpen && (
+              <div
+                className="fixed inset-0 z-40 bg-transparent"
+                onClick={() => setIsSortMenuOpen(false)}
+              />
+            )}
+          </div>
           <h1 className="text-lg font-bold text-gray-800">Lumina Shop</h1>
           <button className="p-2 -mr-2 text-gray-500 hover:text-pink-500 transition-colors relative">
             <ShoppingBag size={20} />
@@ -145,7 +214,7 @@ const ShopPage = () => {
         <div className="bg-gradient-to-r from-pink-50 to-pink-100/80 rounded-2xl p-4 mb-5 border border-pink-100 relative overflow-hidden">
           <div className="absolute -right-6 -top-6 w-28 h-28 bg-pink-200/30 rounded-full blur-2xl" />
           <div className="absolute -right-2 -bottom-8 w-20 h-20 bg-pink-300/20 rounded-full blur-xl" />
-          
+
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-1">
               <div>
@@ -154,7 +223,8 @@ const ShopPage = () => {
                 </h3>
                 {userSkinType ? (
                   <p className="text-xs text-pink-500 mt-0.5">
-                    ผลวิเคราะห์ผิวล่าสุด: <span className="font-semibold">{skinTypeLabel}</span>
+                    ผลวิเคราะห์ผิวล่าสุด:{" "}
+                    <span className="font-semibold">{skinTypeLabel}</span>
                   </p>
                 ) : (
                   <p className="text-xs text-gray-400 mt-0.5">
@@ -165,7 +235,9 @@ const ShopPage = () => {
 
               {/* Toggle Switch */}
               <button
-                onClick={() => userSkinType && setAiMatchEnabled(!aiMatchEnabled)}
+                onClick={() =>
+                  userSkinType && setAiMatchEnabled(!aiMatchEnabled)
+                }
                 className={`relative w-12 h-7 rounded-full transition-all duration-300 ${
                   aiMatchEnabled
                     ? "bg-gradient-to-r from-pink-400 to-pink-500 shadow-md shadow-pink-200"
@@ -182,7 +254,8 @@ const ShopPage = () => {
 
             {aiMatchEnabled && userSkinType && (
               <p className="text-[11px] text-gray-500 mt-2 bg-white/60 rounded-lg px-3 py-1.5">
-                💡 แนะนำผลิตภัณฑ์ที่เหมาะกับ <strong>{skinTypeLabel}</strong> ของคุณ
+                💡 แนะนำผลิตภัณฑ์ที่เหมาะกับ <strong>{skinTypeLabel}</strong>{" "}
+                ของคุณ
               </p>
             )}
           </div>
@@ -190,7 +263,10 @@ const ShopPage = () => {
 
         {/* Search Bar */}
         <div className="relative mb-4">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search
+            size={18}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+          />
           <input
             type="text"
             placeholder="ค้นหาสกินแคร์ที่คุณต้องการ..."
@@ -219,7 +295,9 @@ const ShopPage = () => {
 
         {/* Section Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-bold text-gray-800">คัดสรรมาเพื่อคุณ</h2>
+          <h2 className="text-base font-bold text-gray-800">
+            คัดสรรมาเพื่อคุณ
+          </h2>
           <button className="text-pink-500 text-sm font-medium flex items-center gap-0.5 hover:text-pink-600 transition-colors">
             ดูทั้งหมด <ChevronRight size={16} />
           </button>
@@ -229,7 +307,10 @@ const ShopPage = () => {
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-white rounded-2xl p-3 animate-pulse border border-gray-100">
+              <div
+                key={i}
+                className="bg-white rounded-2xl p-3 animate-pulse border border-gray-100"
+              >
                 <div className="aspect-square bg-gray-100 rounded-xl mb-3" />
                 <div className="h-3 bg-gray-100 rounded w-20 mb-2" />
                 <div className="h-4 bg-gray-100 rounded w-full mb-1" />
@@ -247,9 +328,10 @@ const ShopPage = () => {
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {filteredProducts.map((product) => {
-              const matchScore = aiMatchEnabled && userSkinType
-                ? getMatchScore(product, userSkinType)
-                : null;
+              const matchScore =
+                aiMatchEnabled && userSkinType
+                  ? getMatchScore(product, userSkinType)
+                  : null;
               const isFav = favorites.has(product.id);
 
               return (
@@ -262,7 +344,11 @@ const ShopPage = () => {
                   <div className="relative aspect-square bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
                     {product.image_url ? (
                       <img
-                        src={product.image_url?.startsWith("http") ? product.image_url : `${import.meta.env.VITE_API_BASE_URL || ""}${product.image_url}`}
+                        src={
+                          product.image_url?.startsWith("http")
+                            ? product.image_url
+                            : `${import.meta.env.VITE_API_BASE_URL || ""}${product.image_url}`
+                        }
                         alt={product.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
@@ -276,9 +362,9 @@ const ShopPage = () => {
                       </div>
                     )}
 
-                    {/* Match Badge */}
+                    {/* Match Badge - Moved to Top Right */}
                     {matchScore && (
-                      <div className="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 flex items-center gap-1 shadow-sm">
+                      <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 flex items-center gap-1 shadow-sm border border-pink-100">
                         <Heart
                           size={12}
                           className="text-pink-500"
@@ -290,14 +376,17 @@ const ShopPage = () => {
                       </div>
                     )}
 
-                    {/* Favorite Button */}
+                    {/* Favorite Button - Moved to Top Left */}
                     <button
-                      onClick={() => toggleFavorite(product.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavorite(product.id);
+                      }}
+                      className="absolute top-2.5 left-2.5 w-8 h-8 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors hover:scale-105 active:scale-95"
                     >
                       <Heart
-                        size={15}
-                        className={isFav ? "text-pink-500" : "text-gray-400"}
+                        size={18}
+                        className={`transition-colors duration-300 ${isFav ? "text-pink-500 stroke-pink-500" : "text-gray-400 stroke-gray-400"}`}
                         fill={isFav ? "currentColor" : "none"}
                       />
                     </button>
