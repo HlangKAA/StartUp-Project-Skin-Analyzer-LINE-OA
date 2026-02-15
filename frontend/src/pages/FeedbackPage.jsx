@@ -79,9 +79,8 @@ export default function FeedbackPage() {
         icon: "success",
         title: "ขอบคุณสำหรับข้อเสนอแนะ",
         text: "ความคิดเห็นของคุณถูกส่งเรียบร้อยแล้ว",
-        confirmButtonColor: "#fb6f92",
-        confirmButtonText: "ปิด",
-        timer: 3000,
+        showConfirmButton: false,
+        timer: 2000,
         timerProgressBar: true,
       });
       // Close LIFF window after alert
