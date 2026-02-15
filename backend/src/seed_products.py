@@ -73,16 +73,24 @@ def seed_products():
                     }
                 }
 
-                # Handle image path fallback
+                # Handle image path fallback and extension conversion
                 img_path = row.get("img_path", "").strip()
                 if not img_path or img_path.lower() == "null":
                     img_path = "product_ice"
                 else:
                     # Normalize path separators
                     img_path = img_path.replace("\\", "/")
-                    # If just a filename, assume it's in product_ice
-                    if "/" not in img_path:
-                        img_path = f"product_ice/{img_path}"
+                    
+                    # Only process local paths (not http/https)
+                    if not img_path.startswith("http://") and not img_path.startswith("https://"):
+                        # If just a filename, assume it's in product_ice
+                        if "/" not in img_path:
+                            img_path = f"product_ice/{img_path}"
+                        
+                        # Replace .png/.jpg/.jpeg extensions with .webp
+                        base, ext = os.path.splitext(img_path)
+                        if ext.lower() in ['.png', '.jpg', '.jpeg']:
+                            img_path = f"{base}.webp"
 
                 product_data = {
                     "name": row.get("name"),
