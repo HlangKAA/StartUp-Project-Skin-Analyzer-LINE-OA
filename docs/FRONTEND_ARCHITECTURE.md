@@ -43,7 +43,8 @@ frontend/src/
 │   └── ProductCarousel.jsx   # Product recommendation slider
 ├── context/
 │   ├── LiffContext.jsx       # LINE LIFF provider
-│   └── LanguageContext.jsx   # i18n provider (TH/EN)
+│   ├── LanguageContext.jsx   # i18n provider (TH/EN)
+│   └── FavoritesContext.jsx  # Favorites management (API sync)
 ├── features/
 │   └── skin-analysis/
 │       └── context/SkinAnalysisContext.jsx
@@ -97,6 +98,7 @@ frontend/src/
 
 - **Product Info**: Large image, brand, price, description.
 - **Match Score**: Shows how well the product fits the user's skin type (e.g., "95% Match - EXCELLENT").
+- **Favorite Toggle**: Heart icon to save/unsave product to favorites.
 - **External Links**: Direct buttons to Shopee/Lazada.
 
 ### Layout.jsx
