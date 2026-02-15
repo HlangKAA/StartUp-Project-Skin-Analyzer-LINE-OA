@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@context/LanguageContext";
 import { useLiff } from "@context/LiffContext";
-import luminaLogo from "@assets/images/lumina_logo.png";
+const luminaLogo = "/images/logo/lumina_logo.png";
 
 const WelcomePage = () => {
   const navigate = useNavigate();
